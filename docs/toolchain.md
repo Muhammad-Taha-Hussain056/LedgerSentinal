@@ -204,6 +204,50 @@ consumer gates, API/web regression/typecheck/lint, and the workspace gate. No
 HTTP behavior, financial operation, database connection or infrastructure startup
 is implied by this transport/build verification.
 
+## Database plumbing (SETUP-04)
+
+The provider uses `@nestjs/config` 4.0.2 (CommonJS, compatible with Nest 11),
+`pg` / `@types/pg` 8.23.1, `drizzle-orm` 0.45.4, and `drizzle-kit` 0.31.11.
+The API uses Node16 module resolution to consume the contracts package exports;
+its package remains CommonJS. Strict `tsc` verification accompanies isolated
+ts-jest compilation. The standalone DatabaseModule is not yet wired into the empty
+AppModule; the later health/gateway task owns application composition.
+
+Runtime `DATABASE_URL` is supplied through ConfigService, without implicit `.env`
+loading. Pool defaults are five connections, 3-second connection timeout,
+10-second idle timeout, 5-second statement timeout, and 6-second query timeout.
+Optional pool/connection/idle overrides must be positive bounded integer strings;
+leave them unset to use defaults. Errors never include connection strings or raw
+driver messages. Module destruction awaits pool shutdown exactly once.
+
+`npm.cmd --prefix apps/api run test:unit` needs no PostgreSQL. The required real
+connection verification is:
+
+```powershell
+npm.cmd --prefix apps/api run test -- --runInBand --runTestsByPath test/database-health.int.spec.ts
+```
+
+Supply `TEST_DATABASE_URL` only in the local process. Missing configuration fails
+the integration suite rather than skipping it. The harness accepts only PostgreSQL
+with credentials, loopback host, port 55432, and exact database `ledgersentinel_test`;
+it rejects query overrides, fragments and encoded database-path substitutions
+before constructing a pool. It overrides runtime configuration explicitly and does
+not reset, migrate, truncate or provision data. The full API `test` suite includes
+this integration test; use `test:unit` for infrastructure-free checks.
+
+`db:generate` is offline and points to future approved schema files. None exist in
+SETUP-04. `db:migrate` uses a separate config requiring `MIGRATION_DATABASE_URL`,
+the same disposable target, a different decoded username from `DATABASE_URL`, and
+`ALLOW_TEST_DATABASE_MIGRATIONS=reviewed`. The marker records operator intent; it
+does not replace Gate C's SQL/privilege review. No runtime-credential fallback is
+allowed. Different usernames do not prove database grants: restricted runtime
+privileges and actual schema migrations remain later approved work. Neither
+generation nor migration is part of this task's connection verification.
+
+References: [node-postgres pooling](https://node-postgres.com/apis/pool),
+[Nest configuration](https://docs.nestjs.com/techniques/configuration),
+[Drizzle PostgreSQL](https://orm.drizzle.team/docs/get-started-postgresql).
+
 References: [Turborepo configuration](https://turborepo.com/docs/reference/configuration),
 [pnpm package metadata](https://pnpm.io/package_json),
 [TypeScript strict checking](https://www.typescriptlang.org/tsconfig/strict.html).

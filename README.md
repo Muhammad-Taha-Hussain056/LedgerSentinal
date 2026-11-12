@@ -11,7 +11,8 @@ LedgerSentinel is a local portfolio project demonstrating reliable payment inges
 
 Workspace, API compilation/testing, and frontend foundation harnesses are implemented.
 PostgreSQL/Redis test-service configuration is defined and validated. Financial
-features and infrastructure execution remain pending their owning tasks. The shared
+features remain pending their owning tasks. SETUP-04 adds the database provider and
+read-only disposable database harness; its execution evidence is in the plan. The shared
 contracts package provides verified common and domain transport schemas, with real
 API/CommonJS and Next production-build consumer checks.
 
@@ -28,6 +29,7 @@ pnpm --filter @project/contracts exec vitest run src/domain.test.ts
 pnpm --filter @project/contracts run build
 npm.cmd --prefix apps/api run build
 npm.cmd --prefix apps/api run test -- --runInBand --runTestsByPath test/harness.spec.ts
+npm.cmd --prefix apps/api run test:unit
 pnpm --filter @project/web exec vitest run src/app/page.test.tsx
 pnpm --filter @project/web run build
 ```
@@ -41,6 +43,9 @@ Chromium, or set `PLAYWRIGHT_CHANNEL=chrome` to use an installed Chrome.
 Compose verification checks configuration only and needs the Docker Compose CLI.
 No containers or migrations are started by these checks. See the disposable-service
 section in [toolchain details](docs/toolchain.md) before any future environment run.
+
+The full API `test` suite includes database integration tests and requires an
+explicit `TEST_DATABASE_URL`. Use `test:unit` for checks without PostgreSQL.
 
 ## Git workflow
 
