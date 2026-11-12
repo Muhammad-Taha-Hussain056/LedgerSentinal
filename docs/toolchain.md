@@ -244,6 +244,39 @@ allowed. Different usernames do not prove database grants: restricted runtime
 privileges and actual schema migrations remain later approved work. Neither
 generation nor migration is part of this task's connection verification.
 
+## HTTP request boundary and interceptors (SETUP-05)
+
+`@nestjs/platform-express` is pinned to 11.2.9, matching Nest core/common/testing.
+The workspace lockfile records its Express 5.2.1 adapter dependency graph. No
+separate body parser dependency or second parsing pass is installed by application
+code. Bootstrap creates a native `rawBody: true` application, registers correlation
+before parsing, then configures native JSON and URL-encoded parsers with the same
+256 KiB byte limit. Native parser registration recognizes these configured parsers
+and does not add defaults. Compressed content is refused (`inflate: false`) so
+decompression cannot replace the bytes later used for signature verification.
+Malformed/oversized/unsupported-encoding parser errors use safe generic messages.
+
+`npm.cmd --prefix apps/api run start` runs the compiled `dist/main.js`, on loopback
+only with default port 3001. An optional process-only `PORT` must be an integer
+string from 1 to 65535. ConfigService reads process configuration without implicit
+dotenv loading. Shutdown hooks are enabled. Importing `main.ts` does not listen.
+No domain endpoints or readiness endpoint are added by SETUP-05.
+
+GatewayModule exports the correlation middleware and binds LoggingInterceptor and
+ResponseInterceptor globally via APP_INTERCEPTOR. Controllers may return plain
+data, an existing shared transport envelope, or `PaginatedResult(data, pagination)`.
+Pagination is validated using shared contracts, current correlation IDs replace
+stale envelope IDs, and no-content responses and problems bypass success wrapping.
+Errors thrown downstream stay errors; the global RFC-9457 exception filter and
+validation are deferred to SETUP-06.2. The logging interceptor uses static
+controller/handler names rather than user-controlled paths, and records only safe
+method, correlation, status, outcome, and elapsed-time fields. It observes handler
+execution; parser and guard failures occur before interceptors and are not claimed
+as interceptor log coverage.
+
+References: [Nest native raw-body and size limits](https://docs.nestjs.com/faq/raw-body),
+[Nest interceptors and global DI registration](https://docs.nestjs.com/interceptors).
+
 References: [node-postgres pooling](https://node-postgres.com/apis/pool),
 [Nest configuration](https://docs.nestjs.com/techniques/configuration),
 [Drizzle PostgreSQL](https://orm.drizzle.team/docs/get-started-postgresql).
