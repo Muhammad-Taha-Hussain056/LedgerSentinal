@@ -1,5 +1,19 @@
 # Project execution entry point
 
+## Resume a LedgerSentinel session
+
+Start with the **Current session handoff** in [docs/execution.md](docs/execution.md),
+then run `git status --short --branch`. That handoff is the durable record of the
+current task, verification evidence, environment decisions, and exact next action.
+The current MVP baseline is [docs/product.md](docs/product.md) and
+[docs/architecture.md](docs/architecture.md); it supersedes historical foundation
+and authentication-campaign scope below where they conflict.
+Read CLAUDE.md and only the skills/specification sections needed for the selected
+task. Do not replay completed setup or load the entire historical workflow folder.
+Use the existing execution-plan skill to maintain the handoff at session end.
+Keep task status, code integration status, and unverified checks separate. Never
+store credentials or treat a memory summary as proof that tests passed.
+
 Read [CLAUDE.md](CLAUDE.md), then its applicable `.claude/` skills/rules and linked
 `docs/specifications/` standards before working. Those files remain the engineering toolkit.
 Codex reads them explicitly; automatic Claude rule/agent activation is not assumed.

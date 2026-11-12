@@ -7,12 +7,19 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint src test --max-warnings 0",
     "test": "jest",
+    "test:unit": "jest --runInBand --testPathIgnorePatterns=\\.int\\.spec\\.ts$",
+    "test:integration": "jest --runInBand --runTestsByPath test/database-health.int.spec.ts",
+    "db:generate": "drizzle-kit generate --config drizzle.config.ts",
+    "db:migrate": "drizzle-kit migrate --config drizzle.migrate.config.ts",
     "dev": "tsc -p tsconfig.build.json --watch"
   },
   "dependencies": {
     "@project/contracts": "workspace:*",
     "@nestjs/common": "11.2.9",
     "@nestjs/core": "11.2.9",
+    "@nestjs/config": "4.0.2",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
   },
@@ -21,6 +28,8 @@
     "@nestjs/testing": "11.2.9",
     "@types/jest": "29.5.14",
     "@types/node": "24.10.0",
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
     "eslint": "9.39.1",
     "jest": "29.7.0",
     "ts-jest": "29.4.5",
