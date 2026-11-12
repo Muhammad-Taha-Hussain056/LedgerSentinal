@@ -35,8 +35,12 @@ pnpm --filter @project/web run build
 ```
 
 For a local preview, use `pnpm --filter @project/web run dev --hostname 127.0.0.1`.
-The page is a static preparation screen. The API currently provides a module harness,
-not an HTTP server. To run browser smoke tests after building, use
+The page is a static preparation screen. After the API build, run
+`npm.cmd --prefix apps/api run start` for a loopback-only HTTP server at
+`127.0.0.1:3001` (optional process-only `PORT` override). SETUP-05 supplies the
+request boundary and response/logging infrastructure; domain endpoints, operator
+authentication, global validation/problem mapping, and health remain later tasks.
+To run browser smoke tests after building, use
 `pnpm exec playwright test tests/e2e/foundation.spec.ts` with installed Playwright
 Chromium, or set `PLAYWRIGHT_CHANNEL=chrome` to use an installed Chrome.
 
@@ -46,6 +50,18 @@ section in [toolchain details](docs/toolchain.md) before any future environment 
 
 The full API `test` suite includes database integration tests and requires an
 explicit `TEST_DATABASE_URL`. Use `test:unit` for checks without PostgreSQL.
+
+SETUP-05's HTTP checks need no database:
+
+```powershell
+npm.cmd --prefix apps/api run test -- --runInBand --runTestsByPath test/request-boundary.spec.ts test/interceptors.spec.ts
+```
+
+The native JSON and URL-encoded parsers enforce a 256 KiB byte limit and reject
+compressed content. Raw bytes remain available before guards. Success responses
+use the shared envelope and validated pagination metadata. Request logs contain
+safe correlation/method/handler/status/duration fields, excluding request payloads,
+headers, path values and query strings. Global RFC-9457 error handling is SETUP-06.2.
 
 ## Git workflow
 

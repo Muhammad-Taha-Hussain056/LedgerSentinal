@@ -11,13 +11,15 @@
     "test:integration": "jest --runInBand --runTestsByPath test/database-health.int.spec.ts",
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config drizzle.migrate.config.ts",
+    "start": "node dist/main.js",
     "dev": "tsc -p tsconfig.build.json --watch"
   },
   "dependencies": {
-    "@project/contracts": "workspace:*",
     "@nestjs/common": "11.2.9",
-    "@nestjs/core": "11.2.9",
     "@nestjs/config": "4.0.2",
+    "@nestjs/core": "11.2.9",
+    "@nestjs/platform-express": "11.2.9",
+    "@project/contracts": "workspace:*",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
     "reflect-metadata": "0.2.2",

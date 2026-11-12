@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
 
-@Module({})
+import { GatewayModule } from './gateway.module';
+
+@Module({ imports: [GatewayModule] })
 export class AppModule {}

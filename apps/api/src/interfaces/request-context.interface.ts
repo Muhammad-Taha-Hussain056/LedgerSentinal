@@ -7,4 +7,5 @@ export interface RequestContext {
 
 export interface RequestWithContext extends IncomingMessage {
   context?: RequestContext;
+  rawBody?: Buffer;
 }
