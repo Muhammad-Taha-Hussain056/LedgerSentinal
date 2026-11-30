@@ -1,10 +1,26 @@
 {
   "profile": "product-admin",
-  "sourceRoots": ["apps/web/src", "packages/ui/src"],
+  "sourceRoots": [
+    "apps/web/src",
+    "packages/ui/src"
+  ],
   "locale": "en",
-  "canonicalMap": "DESIGN.md",
-  "requiredCapabilities": ["Scrollbar"],
+  "canonicalMap": "UX-CONTRACT.md",
+  "requiredCapabilities": [
+    "Scrollbar"
+  ],
   "evidence": {
-    "foundation": "tests/e2e/foundation.spec.ts"
-  }
+    "foundation": "tests/e2e/foundation.spec.ts",
+    "readiness": "tests/e2e/readiness.spec.ts",
+    "recovery": "apps/web/src/components/service-readiness.test.tsx",
+    "workspace": "apps/web/src/lib/query/workspace.test.tsx"
+  },
+  "projectCapabilities": [
+    "Scrollbar",
+    "Surface",
+    "Readiness",
+    "Button",
+    "Form errors",
+    "Query cache"
+  ]
 }

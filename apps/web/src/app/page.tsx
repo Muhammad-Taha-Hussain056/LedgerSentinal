@@ -1,19 +1,19 @@
-import { Surface } from '@project/ui';
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 
-import { foundationMessages as messages } from '../lib/messages';
+import { healthResponseSchema } from '@project/contracts';
 
-export default function Page() {
-  return (
-    <main className="foundation">
-      <p className="environment">{messages.environment}</p>
-      <header className="identity">
-        <h1>{messages.title}</h1>
-        <p className="purpose">{messages.purpose}</p>
-      </header>
-      <Surface aria-labelledby="foundation-status">
-        <h2 id="foundation-status">{messages.status}</h2>
-        <p>{messages.detail}</p>
-      </Surface>
-    </main>
-  );
+import { PreparationPage } from '../components/preparation-page';
+import { fetchFromApi } from '../lib/api/server-api';
+import { createQueryClient } from '../lib/query/query-client';
+import { healthQueryOptions } from '../lib/query/health-query';
+
+export const dynamic = 'force-dynamic';
+export default async function Page() {
+  const client = createQueryClient();
+  await client.prefetchQuery({ ...healthQueryOptions(), queryFn: async () => {
+    const response = await fetchFromApi({ method: 'GET', path: 'health', credential: false }, crypto.randomUUID());
+    if (!response.ok) throw new Error('Readiness unavailable');
+    return healthResponseSchema.parse(await response.json());
+  } });
+  return <HydrationBoundary state={dehydrate(client)}><PreparationPage /></HydrationBoundary>;
 }

@@ -59,3 +59,8 @@ h2 { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 600; }
   html { scrollbar-color: CanvasText Canvas; }
   :focus-visible { outline-color: Highlight; }
 }
+
+.service-readiness { border-top: 1px solid var(--border); margin-top: 2rem; padding-top: 1.5rem; }
+.readiness-status { min-height: 12rem; padding-block: 0.5rem 1rem; overflow-wrap: anywhere; }
+.readiness-status strong { display: block; margin-bottom: 0.5rem; }
+.readiness-status .reference { font-family: var(--font-mono); font-size: 0.75rem; margin-top: 0.5rem; }

@@ -204,6 +204,167 @@ consumer gates, API/web regression/typecheck/lint, and the workspace gate. No
 HTTP behavior, financial operation, database connection or infrastructure startup
 is implied by this transport/build verification.
 
+## Database plumbing (SETUP-04)
+
+The provider uses `@nestjs/config` 4.0.2 (CommonJS, compatible with Nest 11),
+`pg` / `@types/pg` 8.23.1, `drizzle-orm` 0.45.4, and `drizzle-kit` 0.31.11.
+The API uses Node16 module resolution to consume the contracts package exports;
+its package remains CommonJS. Strict `tsc` verification accompanies isolated
+ts-jest compilation. The standalone DatabaseModule is not yet wired into the empty
+AppModule; the later health/gateway task owns application composition.
+
+Runtime `DATABASE_URL` is supplied through ConfigService, without implicit `.env`
+loading. Pool defaults are five connections, 3-second connection timeout,
+10-second idle timeout, 5-second statement timeout, and 6-second query timeout.
+Optional pool/connection/idle overrides must be positive bounded integer strings;
+leave them unset to use defaults. Errors never include connection strings or raw
+driver messages. Module destruction awaits pool shutdown exactly once.
+
+`npm.cmd --prefix apps/api run test:unit` needs no PostgreSQL. The required real
+connection verification is:
+
+```powershell
+npm.cmd --prefix apps/api run test -- --runInBand --runTestsByPath test/database-health.int.spec.ts
+```
+
+Supply `TEST_DATABASE_URL` only in the local process. Missing configuration fails
+the integration suite rather than skipping it. The harness accepts only PostgreSQL
+with credentials, loopback host, port 55432, and exact database `ledgersentinel_test`;
+it rejects query overrides, fragments and encoded database-path substitutions
+before constructing a pool. It overrides runtime configuration explicitly and does
+not reset, migrate, truncate or provision data. The full API `test` suite includes
+this integration test; use `test:unit` for infrastructure-free checks.
+
+`db:generate` is offline and points to future approved schema files. None exist in
+SETUP-04. `db:migrate` uses a separate config requiring `MIGRATION_DATABASE_URL`,
+the same disposable target, a different decoded username from `DATABASE_URL`, and
+`ALLOW_TEST_DATABASE_MIGRATIONS=reviewed`. The marker records operator intent; it
+does not replace Gate C's SQL/privilege review. No runtime-credential fallback is
+allowed. Different usernames do not prove database grants: restricted runtime
+privileges and actual schema migrations remain later approved work. Neither
+generation nor migration is part of this task's connection verification.
+
+## HTTP request boundary and interceptors (SETUP-05)
+
+`@nestjs/platform-express` is pinned to 11.2.9, matching Nest core/common/testing.
+The workspace lockfile records its Express 5.2.1 adapter dependency graph. No
+separate body parser dependency or second parsing pass is installed by application
+code. Bootstrap creates a native `rawBody: true` application, registers correlation
+before parsing, then configures native JSON and URL-encoded parsers with the same
+256 KiB byte limit. Native parser registration recognizes these configured parsers
+and does not add defaults. Compressed content is refused (`inflate: false`) so
+decompression cannot replace the bytes later used for signature verification.
+Malformed/oversized/unsupported-encoding parser errors use safe generic messages.
+
+`npm.cmd --prefix apps/api run start` runs the compiled `dist/main.js`, on loopback
+only with default port 3001. An optional process-only `PORT` must be an integer
+string from 1 to 65535. ConfigService reads process configuration without implicit
+dotenv loading. Shutdown hooks are enabled. Importing `main.ts` does not listen.
+No domain endpoints or readiness endpoint are added by SETUP-05.
+
+GatewayModule exports the correlation middleware and binds LoggingInterceptor and
+ResponseInterceptor globally via APP_INTERCEPTOR. Controllers may return plain
+data, an existing shared transport envelope, or `PaginatedResult(data, pagination)`.
+Pagination is validated using shared contracts, current correlation IDs replace
+stale envelope IDs, and no-content responses and problems bypass success wrapping.
+Errors thrown downstream stay errors; the global RFC-9457 exception filter and
+validation are deferred to SETUP-06.2. The logging interceptor uses static
+controller/handler names rather than user-controlled paths, and records only safe
+method, correlation, status, outcome, and elapsed-time fields. It observes handler
+execution; parser and guard failures occur before interceptors and are not claimed
+as interceptor log coverage.
+
+References: [Nest native raw-body and size limits](https://docs.nestjs.com/faq/raw-body),
+[Nest interceptors and global DI registration](https://docs.nestjs.com/interceptors).
+
+## Local operator authentication (SETUP-06.1)
+
+The API pins `@nestjs/jwt` 11.0.2, whose CommonJS build and Nest 11 peer range fit
+the existing Node16/CommonJS compilation and Jest harness. Its resolved JWT
+implementation is `jsonwebtoken` 9.0.3. The ESM-only JWT 12 release was inspected
+but is not retained in the manifest or lockfile.
+
+ConfigService requires explicit `LOCAL_DEMO_MODE=true`; there is no default demo
+mode or credential. `OPERATOR_JWT_SECRET` must be the canonical unpadded base64url
+encoding of 32-64 cryptographically random bytes, decoded to the HMAC key before
+verification. `OPERATOR_JWT_ISSUER` and `OPERATOR_JWT_AUDIENCE` must be nonempty
+printable ASCII strings, each at most 128 characters with no whitespace. Supply
+these through the process environment; configuration does not read `.env` files.
+Missing or invalid auth configuration prevents application startup with a generic
+configuration error that does not include values. Never put these credentials
+in NEXT_PUBLIC variables, fixtures, source control or handoff files.
+
+AuthNGuard precedes AuthZGuard globally. It clears any existing request actor,
+requires exactly one Authorization header, bounds its length to 8192 characters,
+and verifies the bearer token with an HS256-only algorithm allowlist, exact
+configured issuer/audience and `demo-operator` subject. Integer iat/exp are required;
+future iat, expired tokens, future nbf and lifetimes over 900 seconds are denied
+without clock tolerance. Only known, unique capabilities within the fixed server
+allowlist are accepted. The resulting actor and capability array are frozen;
+client body/header identity claims cannot supply or extend them. Verification
+failures return generic 401 responses; JWT details are never included.
+
+`@Public()` explicitly bypasses operator auth only. `@AuthN()` can override a public
+controller at handler scope. `@AuthZ(...)` declares server-owned capability metadata,
+and `@CurrentUser()` reads the actor verified by AuthN. Webhook HMAC verification
+remains a separate guard, and global RFC-9457 response filtering is SETUP-06.2.
+No login/refresh endpoint, persistent user/session model or browser token storage
+is added by this task. Local operator provisioning is a later trusted-tool task.
+
+HTTP tests use the real verifier and random process-only credentials, not a mocked
+authentication guard. Prior parser/interceptor test controllers opt into public
+metadata explicitly. Dedicated AuthZ unit tests remain in operator-authz.spec.ts.
+
+References: [Nest JWT module](https://github.com/nestjs/jwt),
+[JWT verification options](https://github.com/auth0/node-jsonwebtoken).
+
+References: [node-postgres pooling](https://node-postgres.com/apis/pool),
+[Nest configuration](https://docs.nestjs.com/techniques/configuration),
+[Drizzle PostgreSQL](https://orm.drizzle.team/docs/get-started-postgresql).
+
 References: [Turborepo configuration](https://turborepo.com/docs/reference/configuration),
 [pnpm package metadata](https://pnpm.io/package_json),
 [TypeScript strict checking](https://www.typescriptlang.org/tsconfig/strict.html).
+
+## P0 validation and browser connection (2026-11-30)
+
+The current P0 task uses the existing Node 24.10.0 / pnpm 10.24.0 runtime.
+Exact additions checked against registry metadata before installation:
+
+| Package | Version | Purpose |
+| --- | --- | --- |
+| class-validator | 0.15.1 | Strict request DTO validation |
+| class-transformer | 0.5.1 | Explicit nested DTO transformation |
+| @nestjs/swagger | 11.4.8 | Actual route/response OpenAPI metadata, Nest 11 compatible |
+| @tanstack/react-query | 5.108.4 | React 19 compatible request cache and hydration |
+| react-hook-form | 7.92.0 | Typed field/root problem adapter and retention proof |
+| server-only | 0.0.1 | Build-enforced server configuration/adapter boundary |
+| tsx | 4.23.15 | Node >=18 local trusted tooling runner |
+
+Workspace pnpm owns the only lockfile. Backend checks still use npm scripts.
+Swagger types must use its public package export; its 11.4.8 exports map rejects
+older deep-import examples. Strict validation disables implicit conversion to
+preserve exact string boundaries. Future invoice-import DTOs validate only the
+bounded records envelope, leaving each unknown row to independent validation.
+
+Next 16.4.6 normalizes loopback NextRequest URLs to localhost. The BFF therefore
+checks the configured Host and explicit browser Origin/fetch-site, rather than
+comparing the normalized internal URL's origin. This behavior has a real
+NextRequest regression test; it does not relax the route/destination allowlist.
+
+`node tools/verification/p0-services.mjs backend` provisions one unique owned
+PostgreSQL Compose project, runs the full backend suite, and stops its container.
+The browser mode starts the compiled API and delegates through DEMO-01 to
+Playwright/Next. Signing material is removed from the Next child environment.
+All secrets are process-only; no migration, reset, data deletion or Redis startup
+occurs. Owned volumes and containers remain stopped for inspection. A cold API
+start needs a bounded 40-second readiness window on this machine.
+
+Design lint uses the one-off pinned `@google/design.md@0.3.0` CLI; no dependency
+was added for that tool. Its two existing muted/border orphan-token warnings
+remain parser limitations: both roles are consumed directly in runtime CSS.
+The premium auditor recognizes seven built-in capability names only. Its manifest
+checks Scrollbar; the project-owned ui-contract test separately verifies all
+additional documented canonical owners and evidence, including readiness,
+Button, form errors and query cache. Neither static check substitutes for browser
+interaction proof.

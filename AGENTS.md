@@ -1,5 +1,31 @@
 # Project execution entry point
 
+## Git approval rule
+
+Do not commit or push changes unless the user explicitly requests that action.
+Approval to implement, continue a task, run checks, or follow the branch workflow
+does not authorize a commit or push. Leave completed changes uncommitted for review.
+
+Current workflow override (2026-11-30): the user explicitly authorizes scoped
+phase commits, pushes, PR creation and merges after verification and repository
+rules pass. The corrected PR/integration target is `development`. Complete P0,
+then wait for instruction before P1. This does not authorize migration execution,
+resets, production operations or deployment. Preserve unrelated local changes.
+
+## Resume a LedgerSentinel session
+
+Start with the **Current session handoff** in [docs/execution.md](docs/execution.md),
+then run `git status --short --branch`. That handoff is the durable record of the
+current task, verification evidence, environment decisions, and exact next action.
+The current MVP baseline is [docs/product.md](docs/product.md) and
+[docs/architecture.md](docs/architecture.md); it supersedes historical foundation
+and authentication-campaign scope below where they conflict.
+Read CLAUDE.md and only the skills/specification sections needed for the selected
+task. Do not replay completed setup or load the entire historical workflow folder.
+Use the existing execution-plan skill to maintain the handoff at session end.
+Keep task status, code integration status, and unverified checks separate. Never
+store credentials or treat a memory summary as proof that tests passed.
+
 Read [CLAUDE.md](CLAUDE.md), then its applicable `.claude/` skills/rules and linked
 `docs/specifications/` standards before working. Those files remain the engineering toolkit.
 Codex reads them explicitly; automatic Claude rule/agent activation is not assumed.

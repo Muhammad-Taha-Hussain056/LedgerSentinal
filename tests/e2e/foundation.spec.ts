@@ -9,7 +9,7 @@ for (const width of [1280, 390]) {
     await expect(page).toHaveTitle('LedgerSentinel');
     await expect(page.getByRole('heading', { name: 'LedgerSentinel', level: 1 })).toBeVisible();
     await expect(page.getByText('Workspace in preparation')).toBeVisible();
-    await expect(page.getByRole('button')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Check again' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect(errors).toEqual([]);

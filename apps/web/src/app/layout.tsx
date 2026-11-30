@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import '@project/ui/tokens.css';
 
 import { foundationMessages as messages } from '../lib/messages';
+import { QueryProvider } from '../lib/query/provider';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -13,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { readonly children: ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body><QueryProvider>{children}</QueryProvider></body></html>;
 }

@@ -13,10 +13,12 @@
     "lint": "turbo run lint",
     "test": "turbo run test",
     "dev": "turbo run dev",
-    "verify:workspace": "node --test tools/verification/workspace.test.mjs"
+    "verify:workspace": "node --test tools/verification/workspace.test.mjs",
+    "demo:provision": "tsx tools/demo/provision-operator.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",
+    "tsx": "4.23.15",
     "turbo": "2.11.10",
     "typescript": "5.9.3",
     "yaml": "2.9.1"
