@@ -5,15 +5,20 @@ import { describe, expect, it } from 'vitest';
 import { Surface } from '@project/ui';
 
 import { server } from '../test/server';
-import Page from './page';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { PreparationPage } from '../components/preparation-page';
+import { createQueryClient } from '../lib/query/query-client';
+import { queryKeys } from '../lib/query/query-keys';
 
 describe('workspace foundation', () => {
   it('renders the route with an honest setup state and no inactive controls', () => {
-    render(<Page />);
+    const client = createQueryClient();
+    client.setQueryData(queryKeys.health, { data: { status: 'ok' }, meta: { correlationId: 'page-test' } });
+    render(<QueryClientProvider client={client}><PreparationPage /></QueryClientProvider>);
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'LedgerSentinel', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('Workspace in preparation')).toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Check again' })).toBeEnabled();
   });
 
   it('renders the shared surface with accessible naming and forwarded HTML attributes', () => {

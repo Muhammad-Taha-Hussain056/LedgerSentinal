@@ -43,7 +43,7 @@ not a marketing page or a financial dashboard with invented results.
 - Evidence: [product scope](docs/product.md) and [architecture](docs/architecture.md).
 - Locale: English (`en`); no geographic market is inferred from language or USD.
 - Usage: desktop-first review work, readable on narrow screens; WCAG 2.2 AA baseline.
-- Register: product. Current scope is a static foundation route with no actions.
+- Register: product. P0 extends the foundation route with truthful service readiness and manual recovery.
 - Signature: the double blue ledger rail. Other elements stay quiet.
 - Anti-references: trading terminals, promotional financial metrics, inactive controls.
 - Token ownership: `packages/ui/src/tokens.css` is the canonical runtime source.
@@ -88,12 +88,15 @@ No pill-shaped decorations or icon containers are needed.
 `Surface` is a server-compatible semantic section, with standard HTML attributes
 and optional class names. It is static and read-only; it has no hover, selected,
 disabled, busy, or click state. An accessible name turns it into a named region.
-The page states that the workspace is in preparation, without suggesting live data.
+The page states that the workspace is in preparation. Its readiness panel reports
+only API/database probe results, never balances or financial readiness.
 
 ### Buttons and actions
 
-No product actions are implemented by SETUP-01.3. Do not add inactive controls.
-Future interactive components require their owning task and full keyboard states.
+P0 introduces the neutral Check again action through `packages/ui/src/button.tsx`.
+It uses shared foreground, surface, border and focus tokens, a minimum 44px target,
+and visible hover, active, focus, disabled and busy states. Busy actions preserve
+focus with aria-disabled and blocked activation. No inactive controls.
 
 ### Navigation and data display
 
@@ -137,3 +140,14 @@ Color keys map directly to `--primary`, `--background`, `--surface`, `--foregrou
 - Do preserve readable contrast, natural scrolling, and honest setup status.
 - Don't add fake actions, invented data, or future feature screens to a harness task.
 - Don't duplicate tokens or fetch fonts during a local foundation build.
+
+## Interaction contract
+
+[UX-CONTRACT.md](UX-CONTRACT.md) owns interaction and recovery behavior.
+The blue double rail, local fonts, palette and natural document scrolling remain
+unchanged. Readiness uses a reserved-height status region and text rather than
+color alone. No animation is needed; reduced motion requires no alternate layout.
+
+Reconcile drift: the former action-free foundation now has one working readiness
+action. Existing tokens and flat surface treatment match their canonical runtime
+owners; no visual rebrand or token change is introduced.

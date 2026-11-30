@@ -1,5 +1,17 @@
 # Project execution entry point
 
+## Git approval rule
+
+Do not commit or push changes unless the user explicitly requests that action.
+Approval to implement, continue a task, run checks, or follow the branch workflow
+does not authorize a commit or push. Leave completed changes uncommitted for review.
+
+Current workflow override (2026-11-30): the user explicitly authorizes scoped
+phase commits, pushes, PR creation and merges after verification and repository
+rules pass. The corrected PR/integration target is `development`. Complete P0,
+then wait for instruction before P1. This does not authorize migration execution,
+resets, production operations or deployment. Preserve unrelated local changes.
+
 ## Resume a LedgerSentinel session
 
 Start with the **Current session handoff** in [docs/execution.md](docs/execution.md),

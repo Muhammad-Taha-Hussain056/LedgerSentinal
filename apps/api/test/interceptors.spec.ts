@@ -1,13 +1,17 @@
 import { ConflictException, Controller, Get, Header, HttpCode, Logger, Module, Post, Req } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { ConfigService } from '@nestjs/config';
 
 import { AppModule } from '../src/app.module';
 import { configureHttpApplication } from '../src/main';
 import { PaginatedResult } from '../src/interceptors/response.interceptor';
 import type { RequestWithContext } from '../src/interfaces/request-context.interface';
+import { Public } from '../src/decorators/public.decorator';
+import { buildOperatorConfiguration } from './operator-auth-fixture';
 
 @Controller('interceptor-probe')
+@Public()
 class InterceptorProbeController {
   @Get('plain/:id')
   plain() { return { amount: '1.00' }; }
@@ -68,7 +72,8 @@ describe('globally composed response and logging interceptors', () => {
   let logEntries: unknown[] = [];
 
   beforeAll(async () => {
-    const module = await Test.createTestingModule({ imports: [InterceptorProbeModule] }).compile();
+    const module = await Test.createTestingModule({ imports: [InterceptorProbeModule] })
+      .overrideProvider(ConfigService).useValue(buildOperatorConfiguration()).compile();
     app = module.createNestApplication<NestExpressApplication>({ rawBody: true, logger: false });
     configureHttpApplication(app);
     await app.listen(0, '127.0.0.1');

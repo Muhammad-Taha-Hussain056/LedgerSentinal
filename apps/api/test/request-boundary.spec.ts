@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { gzipSync } from 'node:zlib';
 
 import { Controller, Injectable, Module, Post, Req, UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
@@ -15,6 +16,8 @@ import { CorrelationIdMiddleware } from '../src/middleware/correlation-id.middle
 import type { RequestWithContext } from '../src/interfaces/request-context.interface';
 import { AppModule } from '../src/app.module';
 import { configureHttpApplication, MAX_BODY_BYTES } from '../src/main';
+import { Public } from '../src/decorators/public.decorator';
+import { buildOperatorConfiguration } from './operator-auth-fixture';
 
 interface BoundaryResult {
   readonly status: number | undefined;
@@ -125,6 +128,7 @@ class RawCaptureGuard implements CanActivate {
 }
 
 @Controller('boundary-probe')
+@Public()
 @UseGuards(RawCaptureGuard)
 class BoundaryProbeController {
   @Post()
@@ -141,7 +145,8 @@ describe('native Nest raw-body boundary', () => {
   let url: string;
 
   beforeAll(async () => {
-    const module = await Test.createTestingModule({ imports: [BoundaryProbeModule] }).compile();
+    const module = await Test.createTestingModule({ imports: [BoundaryProbeModule] })
+      .overrideProvider(ConfigService).useValue(buildOperatorConfiguration()).compile();
     app = module.createNestApplication<NestExpressApplication>({ rawBody: true, logger: false });
     configureHttpApplication(app);
     await app.listen(0, '127.0.0.1');

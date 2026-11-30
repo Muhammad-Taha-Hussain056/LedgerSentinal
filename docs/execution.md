@@ -1,37 +1,119 @@
 # LedgerSentinel Implementation Plan
 
-> **For agentic workers:** Use `superpowers:executing-plans` for task-by-task work, or `superpowers:subagent-driven-development` only if selected. Checkboxes and evidence record actual progress. The user explicitly authorized completing all SETUP-05 on 2026-11-12. SETUP-05.1 and SETUP-05.2 are now verified. Stop before SETUP-06.1; preserve the task-branch/development workflow.
+> **For agentic workers:** Use `superpowers:executing-plans` for task-by-task work, or `superpowers:subagent-driven-development` only if selected. The user authorized SETUP-06.1 and resumed its completion on 2026-11-19. SETUP-06.1 is verified; SETUP-06.2 is next and not started. Do not commit or push unless the user explicitly requests that action. Implementation/continuation approval does not authorize either.
 
 **Goal:** Deliver the local, synthetic-data LedgerSentinel portfolio MVP without expanding its financial or security scope.  
 **Architecture:** One Next.js app consumes allowlisted NestJS HTTP endpoints. A NestJS modular monolith owns PostgreSQL through repositories; Redis/BullMQ delivers work recoverable from a durable PostgreSQL inbox. Financial writes and reconciliation actions preserve exact money, immutable history, and transactional consistency.  
 **Tech stack:** TypeScript, NestJS, PostgreSQL, Drizzle, Redis/BullMQ, Next.js, shared Zod contracts, shadcn UI, TanStack Query, React Hook Form, Jest, Vitest, and Playwright.  
 **Spec:** [product.md](product.md) and [architecture.md](architecture.md). Read both before executing any task.  
-**Status:** SETUP-01.1 through SETUP-05.2 are VERIFIED. SETUP-04 was committed as `1675c7e` and merged into local development at `e8267a1`. SETUP-05 is on `chore/setup-05-1-request-boundary`, based on that development revision; `53dea8c` contains its first correlation slice and the completion commit contains the remaining implementation and this handoff. No push or SETUP-05 development merge is implied. Migration execution, schema approval, deployment, and SETUP-06 remain unapproved.
+**Delivery order:** [phases.md](phases.md) defines P0–P4 vertical phases across database, backend and frontend. Follow its phase order rather than implementing every backend section before frontend sections. Task headings below retain their existing module grouping.
 
-## Current session handoff - 2026-11-12
+**Status:** P0 implementation and all required runtime gates are VERIFIED on
+`phase/p0-trusted-browser-foundation`. The previously uncommitted authentication
+completion is preserved and included in this reviewed phase. Scoped Git delivery
+to `development` is authorized and is the next action. P1 is not started; schema,
+migration execution and deployment remain separately gated.
 
-- **Current task: SETUP-05.1 and SETUP-05.2 - VERIFIED.** Completed the user-authorized request boundary, native raw-body capture, byte limits, response/pagination mapping, and sanitized logging. No SETUP-06 code, domain endpoints, schemas, migrations, or financial behavior was added.
-- **Git:** Task branch `chore/setup-05-1-request-boundary` from local development `e8267a1`. SETUP-04 commit `1675c7e` is integrated there. The initial correlation slice is `53dea8c`; the completion commit carries this handoff and the remaining SETUP-05 changes. Use `git status` and `git log` for the actual final revisions/integration state. No remote push occurred in this session.
-- **Implementation:** `main.ts` provides import-safe loopback bootstrap and ConfigService-managed PORT (default 3001); native `rawBody: true`; correlation before native JSON/URL-encoded parsers; 256 KiB byte limits; compressed content refusal; sanitized parser errors. GatewayModule owns APP_INTERCEPTOR logging/response providers and is imported once by AppModule. RequestWithContext exposes the raw Buffer. Existing success envelopes are not doubled; pagination is checked, current correlation replaces stale IDs, problems/no-content bypass success mapping, and logs use static controller/handler identities plus an explicit safe metadata allowlist.
-- **Files:** `apps/api/src/main.ts`, `app.module.ts`, `gateway.module.ts`, `interfaces/request-context.interface.ts`, `interceptors/response.interceptor.ts`, `interceptors/logging.interceptor.ts`; `apps/api/test/request-boundary.spec.ts`, `interceptors.spec.ts`; API manifest, workspace lockfile, README and toolchain/execution docs. The prior slice also owns `middleware/correlation-id.middleware.ts`.
-- **Passing verification (observed exit 0):**
+## Current session handoff - 2026-11-30
+
+- **Scope and authority:** Finish P0, then stop and await instruction before P1.
+  The user explicitly authorized scoped commits/pushes/PR/merge and corrected the
+  target to `development`. Schema approval, migrations, resets and deployment are
+  not authorized by that Git instruction.
+- **Integration:** Runtime work VERIFIED on `phase/p0-trusted-browser-foundation`,
+  based on `d29452b`. Phase commit/PR/merge are pending at this handoff revision.
+  All initial tracked/untracked authentication and planning work was retained.
+  The dedicated branch stays in the existing workspace to preserve that work and
+  the installed toolchain. No blind staging, discarded edits or force-push.
+- **Delivered:** SETUP-06.2 global strict DTO validation and RFC-9457 filter;
+  actual OpenAPI route/pagination metadata; public minimal database-backed health
+  through a narrow health port. WEB-00 maintained design/interaction ownership;
+  DEMO-01 trusted process-only 900-second JWT launcher; WEB-01 health-only BFF and
+  server adapter; WEB-02 isolated queries/hydration and typed field/root errors;
+  WEB-03 preparation-page readiness and real browser outage/recovery.
+- **Boundaries:** No domain tables/endpoints, login/refresh/issuance API, financial
+  claims, unavailable navigation, Redis startup, migrations, reset or deletion.
+  Health is public; protected browser financial operations are first proved in P1.
+  Import-envelope policy is documented for later independent per-row validation;
+  this phase does not claim an invoice-import implementation. No workspace-nav
+  placeholder was added for the sole preparation route.
+- **Fresh observed verification (all exit 0, no skipped tests):**
+
+  | Command | Result |
+  | --- | --- |
+  | `node tools/verification/p0-services.mjs backend` | 10 suites; 127/127 including real PostgreSQL and composed HTTP health |
+  | `npm.cmd --prefix apps/api run typecheck` / `lint` / `build` | Passed; build includes compiled contracts consumer |
+  | `pnpm --filter @project/web exec vitest run --maxWorkers=1` | 4 files; 34/34 |
+  | `pnpm --filter @project/web run build` | Production app and separate compiled-contract Next consumer passed |
+  | `pnpm turbo run typecheck lint --filter=...[HEAD]` | 7/7 tasks; latest run 3 cached, 4 executed; prior full run 0 cached |
+  | `pnpm --filter @project/contracts exec vitest run --maxWorkers=1` | 126/126 |
+  | `pnpm exec tsx --test tools/demo/provision-operator.test.ts` | Parent independently verified 15/15; no credential output |
+  | `node --test tools/verification/workspace.test.mjs tools/verification/compose.test.mjs tools/verification/ui-contract.test.mjs` | 14/14 |
+  | `node tools/verification/p0-services.mjs browser` | Final production Chrome run: 3/3, including keyboard, 390px/reduced-motion, real BFF/API/DB outage/recovery and stable action position |
+  | Premium `audit_project.py . --mode strict` | 0 findings; ignored artifact `.superpowers/p0-premium-audit.json` |
+  | `pnpm dlx --package=@google/design.md@0.3.0 designmd lint DESIGN.md` | 0 errors; 2 known CSS-consumed muted/border token warnings |
+  | `git diff --check` and changed UI anti-pattern/client-secret scans | Clean; no client-bundle secret variable matches |
+
+- **Review and corrected failures:** Independent security/API-contract and frontend
+  standards/accessibility static reviewers approved. Actual NextRequest regression
+  exposed loopback-to-localhost URL normalization; exact Host/Origin/fetch-site
+  checks remain authoritative (24/24 focused BFF tests). Delayed browser testing
+  exposed native disabled focus loss; busy now uses aria-disabled plus an activation
+  guard, with component and browser proof. Screenshot QA exposed reference-message
+  layout shift; the reserved status region and browser position assertion fixed it.
+  Initial worker startup timeout and an overlapping install/test attempt were not
+  counted as passes. A form harness now subscribes to RHF errors. Cold API startup
+  uses a bounded 40-second window. All original failure outputs were inspected.
+- **Owned resources:** Backend project `ledgersentinel-p0-1796035011513` and final
+  browser project `ledgersentinel-p0-1796036384402` are stopped, volumes/data retained.
+  Intermediate owned attempts `1796035648436`, `1796035775935`, `1796036019740`,
+  `1796036221996` (same `ledgersentinel-p0-` prefix) are also stopped and retained.
+  Owned API and Next processes were stopped by the runner. Screenshots remain in
+  ignored test-results; ready/unavailable narrow captures were visually inspected.
+- **Environment and review limits:** Node 24.10.0/pnpm 10.24.0 verified; exact new
+  package versions and Next normalization are in toolchain.md. Elevated tool access
+  is needed here, gh is absent, and GitHub delivery uses the existing Git credential
+  without printing/storing it. Remote heads/open PRs were inspected, development
+  refreshed, push permission confirmed, active development rules returned an empty
+  list. No protection or check will be bypassed. Missing specification references
+  remain known gaps; no formal screen-reader or full WCAG certification is claimed.
+- **Next action:** Commit reviewed P0 files, push its phase branch, create a PR to
+  development, verify its head/checks/mergeability and merge. Record the observed
+  merge in the durable handoff. Then wait for the user's instruction before P1,
+  whose schema-review and disposable-migration authorization gates still apply.
+
+## Historical session handoff - 2026-11-19
+
+- **Current task: SETUP-06.1 - VERIFIED, uncommitted completion changes.** JWT verification, explicit public/protected route metadata, immutable fixed operator context, capability checks, and global AuthN-before-AuthZ wiring are implemented. No domain endpoints, login/refresh/provisioning endpoint, schema/migration, or SETUP-06.2 behavior was added.
+- **Git and user rule:** Branch `chore/setup-06-1-operator-auth`; HEAD remains `d29452b`. Local development `8bb6057` contains the earlier SETUP-05 merge. Keep the current working-tree changes uncommitted and unstaged. Never commit or push unless explicitly requested; task approval, continuation and branch-workflow approval are not Git delivery approval. The rule is persisted at the top of AGENTS.md. Do not undo earlier commits or discard untracked source files.
+- **Implementation:** AuthN clears any pre-existing actor; requires one bounded bearer header; verifies HS256-only signature, configured issuer/audience, fixed `demo-operator` subject, expiry/nbf and max age; requires integer iat/exp with no future iat and at most 900 seconds lifetime. Capabilities must be known, unique, and bounded by the server allowlist. AuthZ uses server-owned route policy and ignores client body/header identity. The verified actor and capability array are frozen. Public exemptions require explicit metadata; AuthN can override a public controller at handler scope. Public webhook metadata does not replace later HMAC verification.
+- **Runtime configuration:** Explicit LOCAL_DEMO_MODE=true, canonical base64url OPERATOR_JWT_SECRET representing 32-64 random bytes, and configured OPERATOR_JWT_ISSUER/OPERATOR_JWT_AUDIENCE. No default key or implicit dotenv loading. Missing/unsafe configuration prevents startup with a generic error. Actual values stay process-only; .env.example lists empty names. Browser credentials/BFF integration and trusted provisioning remain later tasks.
+- **Files:** `apps/api/src/guards/auth-n.guard.ts`, `operator-jwt.configuration.ts`, `auth-z.guard.ts`; `src/decorators/{public,auth-n,auth-z,current-user}.decorator.ts`; `src/gateway.module.ts`; API package and workspace lockfile. `test/operator-auth.spec.ts` is now real JWT/global-guard HTTP coverage; the existing 24 capability tests are preserved in `test/operator-authz.spec.ts`. `test/operator-auth-fixture.ts` provides random process-only keys. Prior harness/parser/interceptor fixtures explicitly override config and mark only their test controllers public. AGENTS.md, .env.example, README, architecture/toolchain/execution docs are updated.
+- **Passing verification (fresh 2026-11-19; observed exit 0):**
 
   | Command | Observed result |
   | --- | --- |
-  | `npm.cmd --prefix apps/api run test -- --runInBand --runTestsByPath test/request-boundary.spec.ts test/interceptors.spec.ts` | 2 suites; 34/34 tests passed |
-  | `npm.cmd --prefix apps/api run test -- --runInBand` | 6 suites; 58/58 passed, including real PostgreSQL |
+  | `npm.cmd --prefix apps/api run test -- --runInBand --runTestsByPath test/operator-auth.spec.ts test/operator-authz.spec.ts` | 2 suites; 53/53 passed (29 HTTP/config and 24 capability unit tests) |
+  | `npm.cmd --prefix apps/api run test -- --runInBand` | 8 suites; 111/111 passed, including real PostgreSQL |
   | `npm.cmd --prefix apps/api run typecheck` | Passed |
   | `npm.cmd --prefix apps/api run lint` | Passed, zero warnings allowed |
   | `npm.cmd --prefix apps/api run build` | Passed, including compiled contracts consumer |
   | `node --test tools/verification/workspace.test.mjs tools/verification/compose.test.mjs` | 12/12 passed |
-  | Compiled `dist/main.js` on an owned loopback port; HTTP probe | Real bootstrap returned 404 with safe correlation; owned process stopped |
+  | Direct compiled bootstrap with synthetic process-only config | Started on loopback; probe returned 404 with safe correlation; owned process stopped |
+  | Compiled bootstrap without OPERATOR_JWT_SECRET | Refused startup with generic auth configuration error, exit 1 as expected |
 
-- **Review:** Independent read-only review approved SETUP-05 with no blockers/important findings; it checked native parser deduplication/raw capture against the installed adapter. Minor deferred coverage: URL-encoded raw capture and its 100-parameter bound are configured/reviewed but do not have dedicated HTTP tests; native boundary tests cover JSON. No claim that all future gateway/auth behavior is verified.
-- **Test correction:** An initial full run hit ECONNRESET after a slow deep Buffer matcher blocked the test event loop for several seconds. The final fixture compares bytes via Buffer.equals and gives each Node HTTP request an independent connection; the exact-limit test dropped to single-digit milliseconds and the final full suite passed 58/58. An initial combined bootstrap smoke timed out; direct startup and HTTP probing subsequently passed. These earlier attempts are not counted as passing evidence.
-- **Environment:** Node 24.10.0 and pnpm 10.24.0. The sandbox hides the existing C-drive Node/npm installation and denies Docker access; checks ran through approved elevated tool calls, without changing machine PATH. Added only `@nestjs/platform-express` 11.2.9 to match Nest; its resolved Express graph is in the workspace lockfile. Workspace pnpm installation and npm backend invocation remain the agreed package-manager split.
-- **Owned resources:** Final real-DB proof used Compose project `ledgersentinel-setup05-final-20261112174244`, pinned PostgreSQL, loopback 55432 and exact `ledgersentinel_test`. Passwords were random/process-only. Its PostgreSQL container was stopped; containers/volumes/networks were retained. Earlier owned verification containers were also stopped. No schema generation/migration, Redis startup, runtime grants, reset, or deletion occurred. Configured role separation is not proof of DB privileges.
-- **Persistent storage decisions:** Docker data already resides on D through the established junction; its verified C rollback copy was removed with prior explicit approval. Keep all apps/extensions; do not repeat storage moves/deletions. User npm/pnpm caches use D; this project keeps its scoped caches/store under D. No credentials belong in handoffs.
-- **Next task:** **SETUP-06.1 - Add local operator authentication and authorization (NOT_STARTED, not yet approved).** Before starting, present its bounded scope/files and verification command. Global validation, RFC-9457 exception mapping, route metadata and health are SETUP-06.2. Parser/guard failures happen before interceptors, so handler logging does not imply those failures are logged. The standalone DatabaseModule remains outside AppModule until its owning composition task.
+- **Review:** Independent read-only review approved with no substantive security/correctness findings; it inspected the installed JWT verifier and global guard order. Minor deferred test suggestions: truly missing iat via noTimestamp signing, duplicate capability claims, and clearing a pre-existing request.actor. The implementation enforces these checks, but dedicated cases are not claimed. Prior optional URL-encoded parser edge coverage also remains deferred.
+- **Environment/dependencies:** Node 24.10.0, pnpm 10.24.0, pinned @nestjs/jwt 11.0.2 with jsonwebtoken 9.0.3. The JWT 12 ESM-only trial was removed after proving incompatible with existing CommonJS Jest; no toolchain migration was introduced. Backend commands need the existing elevated tool access to Node/npm and Docker in this environment; no machine PATH change was made. Fresh child-process smoke orchestration timed out, so it is not counted as proof; direct compiled startup/probing and missing-key startup checks passed separately.
+- **Owned resources:** Final real-DB proof used Compose project `ledgersentinel-setup061-20261119171724`, pinned PostgreSQL, loopback port 55432, exact `ledgersentinel_test`. Random credentials were process-only. The container was stopped; its data/volume/network were retained. The direct smoke server process was stopped. No Redis startup, schema generation, migration execution, grants, reset or deletion occurred. Configured role separation is not evidence of DB privileges.
+- **Persistent storage decisions:** Docker data already resides on D through the established junction; its verified C rollback copy was removed with prior explicit approval. Keep all apps/extensions and do not repeat storage moves/deletions. User npm/pnpm caches use D; project-specific caches/store remain under the D-drive repository. Credentials never belong in handoffs.
+- **Next task:** SETUP-06.2 - validation, RFC-9457 problems, route metadata and health (NOT_STARTED). Present its concrete scope/files/verification before starting a new task. No commit or push is implicitly authorized. Parser/guard failures precede interceptors, so the current handler logger does not claim coverage of those failures. The standalone DatabaseModule stays outside AppModule until its owning composition task.
+
+### Planning handoff update — 2026-11-30
+
+- The user requested complete three-tier phases and selected the installed frontend-design + frontend-design-premium skills. Preserve the established documentation style, root DESIGN.md, shared UI tokens, and explicitly loaded applicable `.claude` skills/rules/agent contracts.
+- [phases.md](phases.md) now governs delivery: P0 foundation → P1 ledger plus its UI → P2 ingestion plus its UI → P3 invoices/matching plus its UI and coordinated reversal → P4 final packaging/regression. Module labels M1–M5 remain ownership labels.
+- Existing verified task results above are historical evidence from November 19. This planning update does not rerun tests, complete implementation tasks, approve domain migrations, or change the current branch/integration status.
+- SETUP-06.2 remains the next implementation task. New unchecked tasks below move trusted provisioning, minimal fixtures and phase/browser checks to their actual prerequisite positions. Do not recreate already verified setup or treat planning approval as commit/push authority.
 
 ## 1. Baseline, corrections, and execution gates
 
@@ -41,7 +123,7 @@ The attached task-template request guides the slicing format. Where its examples
 - Ingestion screens show processing records with manual refresh; no sockets or realtime telemetry.
 - Operator retry targets a durable failed inbox record, not a new dead-letter queue product.
 - PostgreSQL uniqueness and transactional state own idempotency. Redis check-and-set locks are optional contention optimizations, not a required financial guard.
-- Preserve the architecture's five modules. Feature UI tasks belong to M4 even though their IDs retain each feature's `-05` suffix. Integration/packaging is M5; do not accidentally omit M4 by renumbering the attachment's example.
+- Preserve the architecture's five logical modules. Feature UI remains M4 ownership, but each feature's `-05` tasks execute in the same vertical phase as its database/backend. [phases.md](phases.md) supersedes the old backend-first delivery order. Integration/packaging remains M5.
 - Immutable financial/history records have no generic update/delete CRUD. Repository tasks implement only approved semantic operations.
 - Database migrations follow actual dependencies, not filename examples. The inbox table must exist before a ledger foreign key references it.
 - HTTP reads from Server Components use the server-only Nest adapter; browser operations use the allowlisted BFF. Neither path accesses PostgreSQL or Redis from Next.js.
@@ -117,19 +199,17 @@ The shared financial unit of work owns the complete worker transaction, includin
 | One invalid row in a valid import | Per-row INVALID result while independent valid rows import | RECONCILIATION-03.1, RECONCILIATION-04.1 |
 | Queue loses accepted work or worker crashes after commit | Durable redispatch and existing-result recovery; no duplicate money | INGESTION-03.3, E2E-01.2 |
 
-## 4. Ordered phase map
+## 4. Ordered three-tier phase map
 
-| Order | Phase | Deliverable / dependency rule |
+| Phase | Database / backend task order | Frontend and integrated completion |
 | --- | --- | --- |
-| 0 | SETUP | Workspace, test harnesses, local service definition, shared contracts, pool, gateway |
-| 1 | INGESTION-01 | Inbox schema prerequisite only; needed before ledger's source-event FK |
-| 2 | M1 / LEDGER-01 through LEDGER-04.3 | Tested core financial records and API |
-| 3 | M2 / INGESTION-02 through INGESTION-04.3 | Verified recoverable webhook processing |
-| 4 | M3 / RECONCILIATION-01 through RECONCILIATION-04.3 | Invoice intake, human approval, reversal coordination |
-| 5 | M4 / WEB, feature -05 tasks | Operator dashboard against the stable domain APIs |
-| 6 | M5 / E2E | Cross-module evidence and reproducible local portfolio package |
+| P0 — Foundation | Preserve completed SETUP through 06.1; finish SETUP-06.2, then DEMO-01 provisioning | WEB-00 → WEB-01 → WEB-02 → WEB-03; real browser/BFF/API/DB readiness |
+| P1 — Inspect and reverse a payment | INGESTION-01 schema prerequisite → LEDGER-01.1–04.3 → DEMO-02 controlled fixtures | LEDGER-05.1–05.3 → PHASE-01-GATE; unmatched-payment inspection and full reversal |
+| P2 — Receive and recover payments | INGESTION-02.1–04.3 | INGESTION-05.1–05.3 → E2E-01.1/01.2; signed intake, processing/ledger views and recovery |
+| P3 — Import and approve invoices | RECONCILIATION-01.1–04.3, including atomic reversal coordination | RECONCILIATION-05.1–05.4 → E2E-01.3; import, compare, approve, reverse and review |
+| P4 — Local portfolio package | E2E-02.1–02.3; fresh disposable-schema/fixture and backend regression proof | Packaged frontend and all previous browser/accessibility journeys rerun |
 
-The inbox prerequisite does not move M2's security/queue behavior ahead of M1. Ledger reversal initially has no invoice relations; M3 extends the shared atomic adapter with invoice coordination before reconciliation is exposed.
+The inbox prerequisite does not move M2's security/queue behavior ahead of M1. P1 ledger reversal initially has no invoice relations; P3 extends the shared atomic adapter and existing UI before reconciliation is exposed. M4 is an ownership module, not a late-only UI phase. Each P0–P4 exit requires DB, backend, frontend and a real integrated journey; mocks alone do not close it. See [phases.md](phases.md) for scope, routing and gates.
 
 ## 5. SETUP — Workspace, infrastructure definition, contracts, gateway
 
@@ -202,13 +282,14 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. L
 - **Evidence (2026-11-12):** The globally composed interceptor suite passed 11/11. Plain/prewrapped data receives one envelope, pagination and stale IDs are handled, inconsistent pagination fails safely, problems/thrown errors/no-content bypass wrapping, and logs omit payload/header/query/path values. Full API 58/58, typecheck/lint/build and workspace/Compose 12/12 passed. Global exception filtering remains SETUP-06.2.
 
 ### SETUP-06.1 — Add local operator authentication and authorization
-- [ ] **Goal / dependency:** A confirms architecture §9.1; SETUP-05.1.
+- [x] **VERIFIED - Goal / dependency:** A confirms architecture §9.1; SETUP-05.1.
 - **Files:** `apps/api/src/guards/auth-n.guard.ts`, `auth-z.guard.ts`; `decorators/auth-n.decorator.ts`, `auth-z.decorator.ts`, `current-user.decorator.ts`, `public.decorator.ts`; `interfaces/actor-context.interface.ts`; `test/operator-auth.spec.ts`.
 - **Deliverable:** Verify configured issuer/audience/signature/expiry; resolve fixed demo actor/capabilities; global AuthN then AuthZ; public route metadata is explicit. No login, refresh, registration, browser token storage, or client actor-header trust.
 - **Verification:** `npm --prefix apps/api run test -- --runInBand --runTestsByPath test/operator-auth.spec.ts` — missing/expired/wrong-audience credentials denied; missing capability forbidden; body/header identity cannot escalate authority.
+- **Evidence (2026-11-19):** Fresh JWT/config HTTP 29/29 and capability unit 24/24 passed; full API 111/111 including real PostgreSQL; typecheck/lint/build; workspace/Compose 12/12; direct compiled startup and missing-secret refusal. Independent review approved. The initial capability slice is committed at d29452b; the remaining implementation/docs are deliberately uncommitted. See current handoff for configuration, review minors and resource details.
 
 ### SETUP-06.2 — Add validation, problems, route metadata, and health
-- [ ] **Goal / dependency:** SETUP-04, SETUP-05.2, SETUP-06.1.
+- [x] **Goal / dependency:** SETUP-04, SETUP-05.2, SETUP-06.1.
 - **Files:** `apps/api/src/pipes/validation.pipe.ts`, `required.pipe.ts` only if needed; `filters/exceptions.filter.ts`; `decorators/api-route.decorator.ts`, `api-pagination.decorator.ts`; `operations/health.controller.ts`; `test/gateway-http.spec.ts`.
 - **Deliverable:** Global strict validation and APP_FILTER; RFC-9457 status/content type and safe details; documentation metadata; minimal GET `/v1/health`. No unused multipart decorator. Configure import-envelope exception to recursive whole-batch validation without bypassing per-row validation later.
 - **Verification:** `npm --prefix apps/api run test -- --runInBand --runTestsByPath test/gateway-http.spec.ts` — 400/401/403/503 contract and correlation hold; no raw stack/SQL; health exposes no credentials.
@@ -250,7 +331,7 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. L
 ### LEDGER-02.2 — Implement the atomic financial unit of work
 - [ ] **Goal / dependency:** LEDGER-02.1, SETUP-04.
 - **Files:** `apps/api/src/database/repositories/financial-unit-of-work.ts`, `database.module.ts`; `test/financial-unit-of-work.int.spec.ts`.
-- **Deliverable:** SERIALIZABLE writes and whole-transaction retry maximum three; lock-order contract; rollback; typed exception mapping; post-settlement and reversal result shapes. Reserve a semantic reconciliation-coordination operation for M3, with no imported reconciliation schema until it exists.
+- **Deliverable:** SERIALIZABLE writes and whole-transaction retry maximum three; lock-order contract; rollback; typed exception mapping; post-settlement and reversal result shapes. Include consistent accepted-event completion with a controlled fixture settlement in the same financial transaction, so P1 fixtures do not need M2's future producer/queue. General worker due/retry/version coordination remains M2 work. Reserve a semantic reconciliation-coordination operation for M3, with no imported reconciliation schema until it exists.
 - **Verification:** `npm --prefix apps/api run test -- --runInBand --runTestsByPath test/financial-unit-of-work.int.spec.ts` — injected retryable failure retries whole unit, exhaustion maps safely, partial entries never survive.
 
 ### LEDGER-03.1 — Implement PostSettledPayment
@@ -419,22 +500,56 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. L
 - **Deliverable:** Narrow public module exports, real repository/unit-of-work bindings and final reversal coordination; no cyclic module internals or separately committed invoice updates.
 - **Verification:** `npm --prefix apps/api run test -- --runInBand --runTestsByPath test/reconciliation-module.int.spec.ts` and `npm --prefix apps/api run build` — import→approve→reverse works through the composed providers and atomic adapter.
 
+## 10a. Early phase prerequisites and integrated gates
+
+These new unchecked tasks fill dependencies exposed by vertical delivery. They follow the same scope/files/verification format as the existing register. They are planning additions, not completed implementation.
+
+### WEB-00 — Resolve the interactive design and UX contract
+- [x] **Goal / dependency:** P0, before new interactive screens. Reuse verified foundation UI and the user's selected frontend-design + frontend-design-premium skills.
+- **Files:** Evolve `DESIGN.md`; create `UX-CONTRACT.md`; evolve `premium-ui.json`; future `tools/verification/ui-contract.test.mjs`.
+- **Deliverable:** Read applicable `.claude` frontend guidance and agent contracts; identify existing canonical tokens/primitives; document table/paging/scroll, forms/errors, confirmations/focus, feedback/loading and async-conflict behavior. Preserve the established visual style. Add only capabilities needed by real phase screens; do not implement components or add unavailable product routes in this planning subtask.
+- **Verification:** `node --test tools/verification/ui-contract.test.mjs` — documented canonical owners and evidence paths resolve consistently with the maintained design and runtime tokens; this is contract/configuration validation, not proof that later UI works.
+
+### DEMO-01 — Provide trusted local operator credentials before BFF journeys
+- [x] **Goal / dependency:** P0: SETUP-06.1/06.2. Does not depend on domain tables, queue behavior or final application containers.
+- **Files:** `tools/demo/provision-operator.ts`, `provision-operator.test.ts`; root package declaration/script for the local TypeScript runner.
+- **Deliverable:** Reuse the fixed local JWT identity/capability/issuer/audience/lifetime contract; provision only through the trusted local process, keeping signing material and bearer tokens out of browser bundles, command logs, source control and handoffs. Fail closed outside explicit local-demo mode; no HTTP issuance/login/refresh endpoint. Declare/install the approved local runner before using it; this task is not installation authority now.
+- **Verification:** `pnpm exec tsx --test tools/demo/provision-operator.test.ts` — configured issuer/audience and ≤900-second lifetime verify, unsafe mode/configuration is rejected, captured ordinary output contains no credentials. Browser BFF exposure is tested separately in WEB-01.
+
+### DEMO-02 — Seed minimal P1 ledger fixtures through controlled boundaries
+- [ ] **Goal / dependency:** P1: reviewed/authorized test migrations and LEDGER-04.3. No simulator HTTP producer, Redis, invoices or packaged application dependency.
+- **Files:** `tools/fixtures/seed.ts`, `seed.test.ts`; a fixture-only accepted-event adapter under `tools/fixtures/` if needed; root guarded seed script. Reuse in E2E-02.2 rather than replace it. No dependency on M2's future ingestion repository.
+- **Deliverable:** Initialize the two fixed accounts and a stable accepted synthetic event/payment through trusted fixtures and the reviewed ledger unit of work. Preserve exact-money, balance, identity and immutable-history constraints; no trigger disabling/direct corrupt-row insertion. Set related accepted-work outcome consistently through that unit of work, not an independent financial commit. Rerun returns the same identities; refuse non-demo/test targets and never auto-reset data.
+- **Verification:** `pnpm exec tsx --test tools/fixtures/seed.test.ts` — actual disposable DB rerun creates one payment with two postings, rejects unsafe targets and leaves the original unchanged. Infrastructure-free unit tests alone do not close this task.
+
+### WEB-03 — Connect the preparation page to actual service readiness
+- [x] **Goal / dependency:** P0: SETUP-06.2, WEB-00, DEMO-01, WEB-01/02.
+- **Files:** `apps/web/src/app/page.tsx`; `components/service-readiness.tsx`, `service-readiness.test.tsx`; `tests/e2e/readiness.spec.ts` and owned test fixtures.
+- **Deliverable:** Existing preparation page displays bounded API/database ready/loading/unavailable states through the health HTTP contract and allowlisted BFF. Preserve DESIGN.md, show no invented financial data or inactive navigation, and never return dependency secrets. Browser test uses real Nest and a guarded real PostgreSQL probe, not MSW alone.
+- **Verification:** `pnpm --filter @project/web exec vitest run src/components/service-readiness.test.tsx` and `pnpm exec playwright test tests/e2e/readiness.spec.ts` — ready/unavailable states and safe correlation/problems are visible. Existing backend auth tests still prove protected-route credentials because public health alone cannot.
+
+### PHASE-01-GATE — Prove real ledger inspection and unmatched reversal
+- [ ] **Goal / dependency:** P1: DEMO-02, LEDGER-04.3 and LEDGER-05.1–05.3; P0 complete.
+- **Files:** `tests/e2e/ledger.spec.ts`; reuse owned-service and guarded fixture support; update execution handoff with actual evidence.
+- **Deliverable:** Real browser→BFF→Nest→PostgreSQL journey: inspect signed balances/two postings, supply reversal reason, confirm, see unchanged original plus one exact reversal, recover duplicate submission and safe failed/expired credential behavior. No invoice-aware reversal claim yet. Verify committed database outcome through test-only trusted fixtures, never a public inspection endpoint.
+- **Verification:** `pnpm exec playwright test tests/e2e/ledger.spec.ts` — one financial reversal with preserved original, no secret/token leaks, and working keyboard confirmation/focus. Run existing ledger DB/backend checks and frontend typecheck/lint/build before declaring P1 complete.
+
 ## 10. M4 — Operator dashboard and BFF
 
 ### WEB-01 — Establish the allowlisted server/BFF boundary
-- [ ] **Goal / dependency:** SETUP-01.3, SETUP-06.1 and stable domain API contracts.
+- [x] **Goal / dependency:** P0: SETUP-01.3, SETUP-06.2, WEB-00 and DEMO-01; start with the real health contract only. Domain routes are added with their owning phase after its API composition is verified, without waiting for all domains.
 - **Files:** `apps/web/src/lib/api/server-api.ts`, `browser-api.ts`, `allowed-routes.ts`; `app/api/v1/[...path]/route.ts`; `src/lib/api/bff.test.ts`.
-- **Deliverable:** Server-only Nest URL/operator JWT; browser same-origin client; fixed route+method allowlist excluding webhook; Host/Origin/content-type checks; filtered headers; preserved success/problems/status/correlation; bounded upstream timeout; no arbitrary URL proxy or DB/Redis dependency.
+- **Deliverable:** Server-only Nest URL/operator JWT; browser same-origin client; fixed route+method allowlist initially permitting health and always excluding webhook; add ledger in P1, ingestion in P2, reconciliation in P3. Unimplemented routes remain denied. Host/Origin/content-type checks; filtered headers; preserved success/problems/status/correlation; bounded upstream timeout; no arbitrary URL proxy or DB/Redis dependency.
 - **Verification:** `pnpm --filter @project/web exec vitest run src/lib/api/bff.test.ts` — forbidden path/method/origin denied, token never exposed, upstream409/503 preserved.
 
 ### WEB-02 — Establish shared workspace/query/form behavior
-- [ ] **Goal / dependency:** WEB-01, SETUP-03.2.
+- [x] **Goal / dependency:** WEB-01, SETUP-03.2.
 - **Files:** `apps/web/src/app/layout.tsx`; `lib/query/provider.tsx`, `query-keys.ts`; `lib/forms/problem-errors.ts`; `components/workspace-nav.tsx`; `src/lib/query/workspace.test.tsx`.
-- **Deliverable:** Request-isolated server QueryClient, hydration boundary pattern, semantic UI primitives, navigation, URL-backed page/filter state, field/root problem mapping, dynamic/no-store finance pages. No process-global financial query client or mirrored Zustand data.
+- **Deliverable:** Request-isolated server QueryClient, hydration boundary pattern, semantic UI primitives, navigation only to completed routes, URL-backed page/filter state, field/root problem mapping, dynamic/no-store finance pages. Follow WEB-00's canonical interaction/design context. No process-global financial query client or mirrored Zustand data.
 - **Verification:** `pnpm --filter @project/web exec vitest run src/lib/query/workspace.test.tsx` — separate requests have isolated cache, error mapping retains input, loading/error/empty shell states render.
 
 ### LEDGER-05.1 — Add ledger HTTP hooks and server prefetch
-- [ ] **Goal / dependency:** WEB-02, LEDGER-04.2.
+- [ ] **Goal / dependency:** P1: WEB-02, LEDGER-04.3 and DEMO-02. Extend WEB-01's allowlist with the four verified ledger endpoints.
 - **Files:** `apps/web/src/features/ledger/api.ts`, `queries.ts`, `server.ts`, `index.ts`, `messages.ts`, `api.test.ts`.
 - **Deliverable:** Accounts/journals/detail/reversal calls using contracts; browser through BFF and server prefetch through server adapter; exact query keys and post-reversal invalidation map. No sibling-feature imports.
 - **Verification:** `pnpm --filter @project/web exec vitest run src/features/ledger/api.test.ts` — request shape, duplicate response, RFC problem mapping, and invalidation scopes.
@@ -446,13 +561,13 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. L
 - **Verification:** `pnpm --filter @project/web exec vitest run src/features/ledger/ledger-screen.test.tsx` — paging/filter rendering, negative liability net debit display, safe long text and failed load.
 
 ### LEDGER-05.3 — Build journal detail and confirmed reversal
-- [ ] **Goal / dependency:** LEDGER-05.2, RECONCILIATION-03.4.
+- [ ] **Goal / dependency:** P1: LEDGER-05.2. Reversal concerns unmatched synthetic payments because invoice persistence is not introduced until P3; do not wait for RECONCILIATION-03.4.
 - **Files:** `apps/web/src/app/ledger/[id]/page.tsx`; `features/ledger/journal-detail.tsx`, `reversal-dialog.tsx`, `reversal-dialog.test.tsx`, `messages.ts`.
-- **Deliverable:** Two signed postings and immutable history; reason validation and explicit full-reversal confirmation; pending-button protection; conflict/existing-result recovery; original/reversal navigation and affected-invoice review message. No optimistic financial success.
+- **Deliverable:** Two signed postings and immutable history; reason validation and explicit full-reversal confirmation; pending-button protection; conflict/existing-result recovery; original/reversal navigation. P1 accepts nullable affected-invoice result without inventing invoice records. Invoice-aware feedback and cache invalidation are mandatory P3 work in RECONCILIATION-05.4. No optimistic financial success.
 - **Verification:** `pnpm --filter @project/web exec vitest run src/features/ledger/reversal-dialog.test.tsx` — blank reason denied, double submit guarded, ambiguous/conflict outcome handled, focus restored after cancel/success.
 
 ### INGESTION-05.1 — Add processing read/retry HTTP integration
-- [ ] **Goal / dependency:** WEB-02, INGESTION-04.2.
+- [ ] **Goal / dependency:** P2: WEB-02, INGESTION-04.3. Extend WEB-01 with the verified processing read/retry routes; never proxy the simulator webhook.
 - **Files:** `apps/web/src/features/ingestion/api.ts`, `queries.ts`, `server.ts`, `index.ts`, `messages.ts`, `api.test.ts`.
 - **Deliverable:** Status-filtered list/detail and explicit retry; shared EventOutcome DTO; current processing version stays server-owned; retry invalidates processing records, not a fake completion state.
 - **Verification:** `pnpm --filter @project/web exec vitest run src/features/ingestion/api.test.ts` — pending/completed/ignored/failed outcomes and forbidden retry errors preserved.
@@ -470,7 +585,7 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. L
 - **Verification:** `pnpm --filter @project/web exec vitest run src/features/ingestion/retry-dialog.test.tsx` — forbidden retry, repeated pending result, 503 and successful requeue retain truthful state.
 
 ### RECONCILIATION-05.1 — Add invoice/matching HTTP integration
-- [ ] **Goal / dependency:** WEB-02, RECONCILIATION-04.2.
+- [ ] **Goal / dependency:** P3: WEB-02, RECONCILIATION-04.3. Extend WEB-01 only with the verified invoice/reconciliation routes after DB reversal coordination is active.
 - **Files:** `apps/web/src/features/reconciliation/api.ts`, `queries.ts`, `server.ts`, `index.ts`, `messages.ts`, `api.test.ts`.
 - **Deliverable:** Invoice import/list/detail/candidates/history/approval clients; shared schemas; post-approval invalidation of correct invoice/candidate/history/list keys; preserve per-row import results and conflict semantics.
 - **Verification:** `pnpm --filter @project/web exec vitest run src/features/reconciliation/api.test.ts` — six endpoint shapes, optional reference, partial import, and precise invalidation.
@@ -487,22 +602,28 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. L
 - **Deliverable:** Structured invoice versus selected payment, explainable reference/date evidence, explicit candidate choice, confirmation, review/history state, link to journal. Missing/different reference is visible but not blocking. Refresh after stale conflict; narrow screens stack panels; preserve keyboard focus.
 - **Verification:** `pnpm --filter @project/web exec vitest run src/features/reconciliation/comparison-workspace.test.tsx` — zero/multiple candidates, no auto-approval, reference mismatch permitted, reversed/stale candidate conflict and responsive accessibility states.
 
+### RECONCILIATION-05.4 — Integrate invoice-aware reversal across existing screens
+- [ ] **Goal / dependency:** P3: RECONCILIATION-03.4/04.3/05.1–05.3 and P1's existing ledger UI; complete before exposing invoice workflows.
+- **Files:** `apps/web/src/features/ledger/reversal-dialog.tsx`, `messages.ts`, `reversal-dialog.test.tsx`; shared `src/lib/query/query-keys.ts` or its established canonical owner; `tests/e2e/ledger.spec.ts` regression extension.
+- **Deliverable:** Reversal success displays affected invoice and NEEDS_REVIEW outcome; shared cache invalidation refreshes ledger/accounts and invoice detail/list/candidates/history. Preserve approval history and reference mismatch policy; route composition/shared keys prevent sibling-feature imports. This extends P1 instead of deferring its original unmatched-payment UI until all domains exist.
+- **Verification:** `pnpm --filter @project/web exec vitest run src/features/ledger/reversal-dialog.test.tsx` and `pnpm exec playwright test tests/e2e/ledger.spec.ts` — extend the existing ledger browser suite with matched-reversal fixtures and verify real invoice state/history refresh without stale MATCHED display. E2E-01.3 introduces/runs the separate reconciliation browser suite afterward; do not depend on a test file created by a later task. Full P3 gate includes all reconciliation DB/backend checks.
+
 ## 11. M5 — E2E evidence and local portfolio package
 
 ### E2E-01.1 — Prove signed ingestion and duplicate identity end to end
-- [ ] **Goal / dependency:** M1–M4 complete; disposable environment authorized.
+- [ ] **Goal / dependency:** P2: P1 complete, INGESTION-04.3 and INGESTION-05.1–05.3 complete; disposable environment authorized. Invoice features and final packaging are not prerequisites.
 - **Files:** `tools/simulator/sign-event.ts`, `tests/e2e/ingestion.spec.ts`; root Playwright fixture/config updates.
 - **Deliverable:** Signed synthetic sender, 50 parallel same-ID requests, different IDs/same settlement, changed-content conflict, byte mutation and expired signature. Verify committed records through a test-only trusted fixture boundary, not a public database-inspection endpoint.
 - **Verification:** `pnpm exec playwright test tests/e2e/ingestion.spec.ts` — one accepted identity for the identical flood and one financial entry; invalid signatures have no persistence effects. Do not require a fragile 10ms arrival window or invent uniform completion timing.
 
 ### E2E-01.2 — Prove acceptance and worker recovery boundaries
-- [ ] **Goal / dependency:** E2E-01.1.
+- [ ] **Goal / dependency:** P2: E2E-01.1. This is a P2 exit check, not work postponed until every module/UI is finished.
 - **Files:** `tests/e2e/recovery.spec.ts`, `tests/e2e/fixtures/owned-services.ts`; test-only controlled failure hooks.
 - **Deliverable:** Interrupt before acceptance commit, after acceptance/before enqueue, before financial commit, and after commit/before queue acknowledgement; isolate Redis outage/restart; stale failure/new completion and manual retry races. Hooks unavailable in non-test mode; never delete shared data.
 - **Verification:** `pnpm exec playwright test tests/e2e/recovery.spec.ts` — recoverable accepted outcomes, exact one financial result, due-time/backoff respected, no terminal-state regression.
 
 ### E2E-01.3 — Prove import, human approval, and reversal history
-- [ ] **Goal / dependency:** E2E-01.1, M3/M4 complete.
+- [ ] **Goal / dependency:** P3: P2 complete, RECONCILIATION-04.3 and RECONCILIATION-05.1–05.4 complete. No final packaging dependency.
 - **Files:** `tests/e2e/reconciliation.spec.ts`.
 - **Deliverable:** Reference-less mixed import, explicit multiple-candidate selection, approval conflict, competing invoices, reversal racing approval, preserved link history, NEEDS_REVIEW, and later manual rematch. Include keyboard-only confirmation and focus recovery.
 - **Verification:** `pnpm exec playwright test tests/e2e/reconciliation.spec.ts` — correct cross-module outcomes, no automatic match or revenue entry, no allocation to reversed payment.
@@ -514,9 +635,9 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. L
 - **Verification:** `docker compose config --quiet` and `node --test tools/verification/package.test.mjs`; when build execution is authorized, `docker compose build api worker web` — images build without embedding secrets.
 
 ### E2E-02.2 — Add safe fixtures and local operator provisioning
-- [ ] **Goal / dependency:** E2E-02.1, SETUP-06.1.
+- [ ] **Goal / dependency:** P4: E2E-02.1, DEMO-01, DEMO-02 and P3 complete. Extend the early trusted tools; do not create a second provisioning or seed implementation.
 - **Files:** `tools/fixtures/seed.ts`, `tools/fixtures/seed.test.ts`, `tools/demo/provision-operator.ts`; root `seed`/`demo:provision` scripts and declared local TS runner.
-- **Deliverable:** Synthetic fixed accounts/invoices/payments with stable identities; seed via trusted initializer/signed event or application use cases, never by bypassing production invariants. Require explicit demo/test target and refuse other targets. Local JWT provisioning does not print signing secrets or add login/refresh endpoints. Never reset data automatically.
+- **Deliverable:** Extend DEMO-02 fixtures into the full accounts/invoices/payments demonstration with stable identities and reuse DEMO-01 provisioning. Seed via trusted initializer/signed event or application use cases, never by bypassing financial invariants. Require explicit demo/test target and refuse other targets. Local JWT provisioning does not print signing secrets or add login/refresh endpoints. Never reset data automatically.
 - **Verification:** `pnpm exec tsx --test tools/fixtures/seed.test.ts` — rerun is idempotent, unsafe targets refused, fixture amounts/associations remain correct. `pnpm run seed` is an explicit future demo operation, not a planning-time command.
 
 ### E2E-02.3 — Final documentation, checks, and review evidence
@@ -529,15 +650,15 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. L
 
 | Endpoint | Backend task | UI/client task | Final evidence |
 | --- | --- | --- | --- |
-| GET `/v1/health` | SETUP-06.2 | Readiness fixtures | E2E-02.1 |
+| GET `/v1/health` | SETUP-06.2 | WEB-01/03 | WEB-03 in P0; E2E-02.1 regression |
 | POST `/v1/webhooks/simulator` | INGESTION-04.2 | Simulator only; not BFF | E2E-01.1/01.2 |
 | GET `/v1/ingestion/events` | INGESTION-04.2 | INGESTION-05.1/05.2 | E2E-01.1 |
 | GET `/v1/ingestion/events/:id` | INGESTION-04.2 | INGESTION-05.1/05.3 | E2E-01.2 |
 | POST `/v1/ingestion/events/:id/retry` | INGESTION-04.2 | INGESTION-05.1/05.3 | E2E-01.2 |
-| GET `/v1/ledger/accounts` | LEDGER-04.2 | LEDGER-05.1/05.2 | E2E-01.1 |
-| GET `/v1/ledger/journals` | LEDGER-04.2 | LEDGER-05.1/05.2 | E2E-01.1 |
-| GET `/v1/ledger/journals/:id` | LEDGER-04.2 | LEDGER-05.1/05.3 | E2E-01.3 |
-| POST `/v1/ledger/journals/:id/reversal` | LEDGER-04.2 | LEDGER-05.1/05.3 | E2E-01.3 |
+| GET `/v1/ledger/accounts` | LEDGER-04.2 | LEDGER-05.1/05.2 | PHASE-01-GATE; E2E-01.1 regression |
+| GET `/v1/ledger/journals` | LEDGER-04.2 | LEDGER-05.1/05.2 | PHASE-01-GATE; E2E-01.1 regression |
+| GET `/v1/ledger/journals/:id` | LEDGER-04.2 | LEDGER-05.1/05.3 | PHASE-01-GATE; E2E-01.3 regression |
+| POST `/v1/ledger/journals/:id/reversal` | LEDGER-04.2 | LEDGER-05.1/05.3; RECONCILIATION-05.4 | PHASE-01-GATE; invoice-aware E2E-01.3 |
 | POST `/v1/invoices/import` | RECONCILIATION-04.2 | RECONCILIATION-05.1/05.2 | E2E-01.3 |
 | GET `/v1/invoices` | RECONCILIATION-04.2 | RECONCILIATION-05.1/05.2 | E2E-01.3 |
 | GET `/v1/invoices/:id` | RECONCILIATION-04.2 | RECONCILIATION-05.1/05.3 | E2E-01.3 |
@@ -568,6 +689,9 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. L
 
 Completing a task requires naming the actual files/revision, command, observed exit/result, relevant limitations, and next task. A documentation review is not a database-verification pass. A skipped service-dependent suite is not a successful module gate.
 
-**Current state:** SETUP-01.1 through SETUP-05.2 are implemented and verified. The API has loopback HTTP bootstrap, a safe native request boundary and global response/logging interceptors. The standalone database provider/test harness is verified; the frontend remains a static foundation. No domain tables, migrations, application financial behavior, authentication, or health endpoint exists yet.
+**Current state:** P0 implementation and its complete backend/frontend/real-browser
+verification are complete. Git delivery to development is pending. No P1 schema,
+financial feature or migration has started.
 
-**Next action:** Stop before SETUP-06.1 and present its scope for approval. SETUP-05 verification and pending task-branch integration are distinct; consult the current handoff and Git history. Do not execute migrations or deploy.
+**Next action:** Complete authorized P0 Git delivery and update the merge handoff,
+then wait for the user before starting P1. Preserve database and deployment gates.

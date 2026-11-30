@@ -22,3 +22,14 @@
   border-radius: var(--radius-surface);
   padding: clamp(1.5rem, 5vw, 3rem);
 }
+
+.ui-button {
+  min-height: 2.75rem; min-width: 8.5rem; padding: 0.5rem 1rem;
+  border: 1px solid var(--border); border-radius: var(--space-unit);
+  background: var(--surface); color: var(--primary); font: inherit; font-weight: 600;
+  cursor: pointer;
+}
+.ui-button:hover:not(:disabled):not([aria-disabled='true']) { background: var(--background); border-color: var(--primary); }
+.ui-button:active:not(:disabled):not([aria-disabled='true']) { border-color: var(--foreground); color: var(--foreground); }
+.ui-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.ui-button:disabled, .ui-button[aria-disabled='true'] { color: var(--muted); cursor: default; border-style: dashed; }
