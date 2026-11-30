@@ -8,11 +8,12 @@
 **Spec:** [product.md](product.md) and [architecture.md](architecture.md). Read both before executing any task.  
 **Delivery order:** [phases.md](phases.md) defines P0–P4 vertical phases across database, backend and frontend. Follow its phase order rather than implementing every backend section before frontend sections. Task headings below retain their existing module grouping.
 
-**Status:** P0 implementation and all required runtime gates are VERIFIED on
-`phase/p0-trusted-browser-foundation`. The previously uncommitted authentication
-completion is preserved and included in this reviewed phase. Scoped Git delivery
-to `development` is authorized and is the next action. P1 is not started; schema,
-migration execution and deployment remain separately gated.
+**Status:** P0 is COMPLETE and merged into `development` through
+[PR #1](https://github.com/Muhammad-Taha-Hussain056/LedgerSentinal/pull/1).
+Code commit `593c12b` was merged as `399a167`; the local integration tree was
+verified identical to the tested phase tree. The prior uncommitted authentication
+completion was preserved and delivered. P1 is not started and awaits the user's
+instruction; schema, migration execution and deployment remain separately gated.
 
 ## Current session handoff - 2026-11-30
 
@@ -20,11 +21,17 @@ migration execution and deployment remain separately gated.
   The user explicitly authorized scoped commits/pushes/PR/merge and corrected the
   target to `development`. Schema approval, migrations, resets and deployment are
   not authorized by that Git instruction.
-- **Integration:** Runtime work VERIFIED on `phase/p0-trusted-browser-foundation`,
-  based on `d29452b`. Phase commit/PR/merge are pending at this handoff revision.
-  All initial tracked/untracked authentication and planning work was retained.
-  The dedicated branch stays in the existing workspace to preserve that work and
-  the installed toolchain. No blind staging, discarded edits or force-push.
+- **Integration: COMPLETE.** Code `593c12ba4cb1f3fe624b688934e6e15c22052568`
+  on `phase/p0-trusted-browser-foundation` was pushed and merged through
+  [PR #1](https://github.com/Muhammad-Taha-Hussain056/LedgerSentinal/pull/1)
+  into development as `399a167465c819d2755e42cef541b3dadc9e4b52`.
+  GitHub confirmed merged=true on November 30. The exact PR head was mergeable/clean;
+  active branch rules, commit statuses, check runs and remote reviews were all zero.
+  Independent local specialist reviews and all required local gates passed. No
+  protection was bypassed. Local development fast-forwarded and `git diff --exit-code
+  593c12b HEAD` confirmed an identical tree. This documentation-only follow-up records
+  that observed merge. All initial tracked/untracked work was preserved and delivered;
+  no blind staging, discarded edits or force-push occurred.
 - **Delivered:** SETUP-06.2 global strict DTO validation and RFC-9457 filter;
   actual OpenAPI route/pagination metadata; public minimal database-backed health
   through a narrow health port. WEB-00 maintained design/interaction ownership;
@@ -77,10 +84,10 @@ migration execution and deployment remain separately gated.
   refreshed, push permission confirmed, active development rules returned an empty
   list. No protection or check will be bypassed. Missing specification references
   remain known gaps; no formal screen-reader or full WCAG certification is claimed.
-- **Next action:** Commit reviewed P0 files, push its phase branch, create a PR to
-  development, verify its head/checks/mergeability and merge. Record the observed
-  merge in the durable handoff. Then wait for the user's instruction before P1,
-  whose schema-review and disposable-migration authorization gates still apply.
+- **Next action: WAIT for the user's instruction before P1.** P0 delivery is
+  confirmed. Do not create a P1 implementation branch or start its schema/backend/UI
+  work until instructed. P1 first requires schema review and explicit disposable
+  migration authorization; Git delivery authority never bypasses those gates.
 
 ## Historical session handoff - 2026-11-19
 
@@ -689,9 +696,9 @@ These new unchecked tasks fill dependencies exposed by vertical delivery. They f
 
 Completing a task requires naming the actual files/revision, command, observed exit/result, relevant limitations, and next task. A documentation review is not a database-verification pass. A skipped service-dependent suite is not a successful module gate.
 
-**Current state:** P0 implementation and its complete backend/frontend/real-browser
-verification are complete. Git delivery to development is pending. No P1 schema,
-financial feature or migration has started.
+**Current state:** P0 is verified and merged into development through PR #1
+(`399a167`). The handoff records the confirmed delivery and full evidence.
+No P1 schema, financial feature or migration has started.
 
-**Next action:** Complete authorized P0 Git delivery and update the merge handoff,
-then wait for the user before starting P1. Preserve database and deployment gates.
+**Next action:** Wait for the user's P1 instruction. Preserve database schema,
+migration authorization and deployment gates.
