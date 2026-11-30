@@ -28,8 +28,9 @@ P0 now has fresh November 30 evidence: 127 backend tests including PostgreSQL,
 34 frontend tests, 126 shared-contract tests, 15 provisioning tests, production
 builds/type/lint gates and a 3-test real-browser ready/outage/recovery run. See the
 [current execution handoff](execution.md) for exact commands, retained resources
-and review limits. P0 PR/merge is the next action; P1 remains unstarted and awaits
-new user instruction after the merge.
+and review limits. [P0 PR #1](https://github.com/Muhammad-Taha-Hussain056/LedgerSentinal/pull/1)
+is confirmed merged into development (`399a167`). P1 remains unstarted and awaits
+the user's next instruction; its schema and migration gates remain separate.
 
 ## 3. At-a-glance phase matrix
 
