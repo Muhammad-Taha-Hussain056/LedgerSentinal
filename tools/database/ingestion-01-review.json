@@ -1,0 +1,31 @@
+{
+  "task": "INGESTION-01",
+  "project": "ledgersentinel-p1-inbox-20261202-rerun",
+  "target": "127.0.0.1:55432/ledgersentinel_test",
+  "hashFormat": "sha256-utf8-lf",
+  "files": {
+    "docker-compose.yml": "ba08ade4f35b66796de8bfd517b4ae9c94632fc895887618125089f039f32849",
+    ".env.example": "02f33adddc7c61e6f1af8b44004bf6511a2caf66837af9c19e2a89138974e4f8",
+    ".npmrc": "1052232dedec9227f092a83db14720b6938b26e57ee09b53247d0cfe72bfa0ef",
+    "pnpm-lock.yaml": "c2868717b664d8bbc7379aaa24111b27e8c042b84e72001d6873c96690b1b29c",
+    "apps/api/package.json": "512a2e4e744dab90df4cd8887d1bc1505b8f5e9ceaa498757f5a9af2d1548ef9",
+    "apps/api/jest.config.cjs": "2618f51c9c13f3378a671ded014287481b990b7d26deb7af5470e41887a25c50",
+    "apps/api/drizzle.config.ts": "3e9ab32cc07d9a444e5f5d73153fad04c69bcbde52d9642dc56f46e4247220c9",
+    "apps/api/drizzle.migrate.config.ts": "9f49708f51d97db09c107ea1300e6e32e786ff2d7f4ca6438e4cec5309e9fc8d",
+    "apps/api/src/database/database-configuration.ts": "29c196b631a311085ab8fd80d777e575dcf7680bac5132dff6f8f418688681dc",
+    "apps/api/drizzle/0000_inbox_schema.sql": "e100aaaf0f3ceb1d6944d7a14ba584c6738df0fe18f2390db4fb3e4f8a2d376c",
+    "apps/api/drizzle/0001_inbox_immutability.sql": "672ea1e20024e0a74db33aa4f7c1ee83132d9e426c6ee8ac9f6b1d38cb63b935",
+    "apps/api/drizzle/meta/_journal.json": "a549ecf12aedce23f6a3798f1a55f621f97b1ef64409c6f55684ff6a5b67a7ef",
+    "apps/api/drizzle/meta/0000_snapshot.json": "adcd53b7263861455be13a890ab4fed02dae5b75044725e61e7103e283338c50",
+    "apps/api/drizzle/meta/0001_snapshot.json": "14812168f71ef8f74bf1935947356082d4002ee841c25b737bbe3c6f8ea03551",
+    "tools/database/ingestion-01-bootstrap.sql": "f045d2407612f488192cff469ef5b81ec73bb83f19d10d1ab672e6585ec8999a",
+    "tools/database/ingestion-01-runtime-grants.sql": "c637710e662fe96a21625888ca4734c1d7d498e349c038723ac2a532dff187a8",
+    "tools/database/verify-inbox.mjs": "0e2c5da097195cc565726d2d817ccd40e467c4bf297e75f21df8f9d190a36d12",
+    "apps/api/src/database/schema/webhook-events.schema.ts": "32137c98f9f6b791cac94ea42e36283d0a7e28c6638460a306cbeb42bc213cd0",
+    "apps/api/src/database/schema/index.ts": "6e9b10fbe34044c27dfb4cfc777c6a0da88a0026be6cb0e487fa4f7023748c8b",
+    "apps/api/test/inbox-schema.int.spec.ts": "11699e89ce85224d429025187010f845256181bc6d87d6cac4adbb4f888ef6cb",
+    "apps/api/test/inbox-schema-harness.ts": "a28cc0d01b58fb06c647a1eac5b061a1510c3b4647c3102649802c261b70c49b",
+    "apps/api/test/inbox-schema-fixture.ts": "bfa3f9857e1e3507d06dead4fe8b5fc717a8be713b3c7c154f4385635a66b3ca",
+    "apps/api/test/health-http.int.spec.ts": "cf51ae8b850034531105f8a9b85d0ea1add6a6987f31180b72bc72779bb74578"
+  }
+}
