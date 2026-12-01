@@ -1,0 +1,248 @@
+{
+  "id": "c6891366-631f-4449-9591-6eb653d35889",
+  "prevId": "3de5b459-414e-4b89-b794-848e15a07d94",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.webhook_events": {
+      "name": "webhook_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "provider": {
+          "name": "provider",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_event_id": {
+          "name": "provider_event_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_type": {
+          "name": "event_type",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload_hash": {
+          "name": "payload_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "ingestion_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'PENDING'"
+        },
+        "attempt_count": {
+          "name": "attempt_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "processing_version": {
+          "name": "processing_version",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "0"
+        },
+        "next_attempt_at": {
+          "name": "next_attempt_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "last_error_code": {
+          "name": "last_error_code",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "processed_at": {
+          "name": "processed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "webhook_events_provider_event_unique": {
+          "name": "webhook_events_provider_event_unique",
+          "columns": [
+            {
+              "expression": "provider",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "provider_event_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "webhook_events_due_idx": {
+          "name": "webhook_events_due_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "next_attempt_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "webhook_events_created_idx": {
+          "name": "webhook_events_created_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "webhook_events_provider_check": {
+          "name": "webhook_events_provider_check",
+          "value": "\"webhook_events\".\"provider\" = 'simulator'"
+        },
+        "webhook_events_event_id_check": {
+          "name": "webhook_events_event_id_check",
+          "value": "\"webhook_events\".\"provider_event_id\" <> '' AND \"webhook_events\".\"provider_event_id\" !~ '^[[:space:]]|[[:space:]]$'"
+        },
+        "webhook_events_event_type_check": {
+          "name": "webhook_events_event_type_check",
+          "value": "\"webhook_events\".\"event_type\" <> '' AND \"webhook_events\".\"event_type\" !~ '^[[:space:]]|[[:space:]]$'"
+        },
+        "webhook_events_payload_object_check": {
+          "name": "webhook_events_payload_object_check",
+          "value": "jsonb_typeof(\"webhook_events\".\"payload\") = 'object'"
+        },
+        "webhook_events_payload_hash_check": {
+          "name": "webhook_events_payload_hash_check",
+          "value": "\"webhook_events\".\"payload_hash\" ~ '^[0-9a-f]{64}$'"
+        },
+        "webhook_events_attempt_count_check": {
+          "name": "webhook_events_attempt_count_check",
+          "value": "\"webhook_events\".\"attempt_count\" >= 0"
+        },
+        "webhook_events_processing_version_check": {
+          "name": "webhook_events_processing_version_check",
+          "value": "\"webhook_events\".\"processing_version\" >= 0"
+        },
+        "webhook_events_error_code_check": {
+          "name": "webhook_events_error_code_check",
+          "value": "\"webhook_events\".\"last_error_code\" IS NULL OR (\"webhook_events\".\"last_error_code\" <> '' AND \"webhook_events\".\"last_error_code\" !~ '^[[:space:]]|[[:space:]]$')"
+        },
+        "webhook_events_finite_timestamps_check": {
+          "name": "webhook_events_finite_timestamps_check",
+          "value": "isfinite(\"webhook_events\".\"next_attempt_at\") AND isfinite(\"webhook_events\".\"created_at\") AND isfinite(\"webhook_events\".\"updated_at\") AND (\"webhook_events\".\"processed_at\" IS NULL OR isfinite(\"webhook_events\".\"processed_at\"))"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.ingestion_status": {
+      "name": "ingestion_status",
+      "schema": "public",
+      "values": [
+        "PENDING",
+        "COMPLETED",
+        "IGNORED",
+        "FAILED"
+      ]
+    }
+  },
+  "schemas": {},
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

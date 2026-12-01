@@ -9,6 +9,9 @@ import { requireTestDatabaseUrl } from '../src/database/database-configuration';
 import { configureHttpApplication } from '../src/main';
 import { buildOperatorConfiguration } from './operator-auth-fixture';
 
+// Includes Nest startup, a bounded dependency probe (up to 6s), and pool shutdown.
+jest.setTimeout(15000);
+
 describe('composed health with real PostgreSQL', () => {
   it('probes the guarded target through the real application module', async () => {
     const url = requireTestDatabaseUrl(process.env.TEST_DATABASE_URL);

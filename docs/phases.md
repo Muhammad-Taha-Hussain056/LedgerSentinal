@@ -1,6 +1,6 @@
 # LedgerSentinel — Three-Tier Delivery Phases
 
-**Updated:** 2026-11-30.
+**Updated:** 2026-12-02.
 **Authority:** Planning update requested by the user. No development, migration execution, installation, commit, push, or deployment is authorized by this file.
 **Baseline:** [Product](product.md), [architecture](architecture.md), [task register and handoff](execution.md), and the installed-version record in [toolchain](toolchain.md).
 
@@ -18,8 +18,8 @@ No schema or business-rule change is required: six tables, single local workspac
 
 | Phase | Status | Meaning |
 | --- | --- | --- |
-| P0 — Foundation and trusted browser connection | IN_PROGRESS | SETUP-01.1 through SETUP-06.1 are historically verified. SETUP-06.2 and the remaining P0 integration tasks are not started. |
-| P1 — Inspect and reverse a synthetic payment | NOT_STARTED | No domain schema or ledger feature is implemented yet. |
+| P0 — Foundation and trusted browser connection | COMPLETE | Verified and merged to development in PR #1 (399a167); delivery handoff PR #2 (18c5e32). |
+| P1 — Inspect and reverse a synthetic payment | IN_PROGRESS | Schema approved; INGESTION-01 verified with real PostgreSQL and full 157/157 API tests; LEDGER-01.1 next. |
 | P2 — Receive and recover payment notifications | NOT_STARTED | Signature verification, durable processing and ingestion UI are upcoming. |
 | P3 — Import invoices and approve matches | NOT_STARTED | Invoice persistence, approval history and reconciliation UI are upcoming. |
 | P4 — Reproducible local portfolio package | NOT_STARTED | Packaging and final whole-system review follow completed vertical flows. |
@@ -29,15 +29,18 @@ P0 now has fresh November 30 evidence: 127 backend tests including PostgreSQL,
 builds/type/lint gates and a 3-test real-browser ready/outage/recovery run. See the
 [current execution handoff](execution.md) for exact commands, retained resources
 and review limits. [P0 PR #1](https://github.com/Muhammad-Taha-Hussain056/LedgerSentinal/pull/1)
-is confirmed merged into development (`399a167`). P1 remains unstarted and awaits
-the user's next instruction; its schema and migration gates remain separate.
+is confirmed merged into development (`399a167`). The user resumed P1 on December 1;
+its [schema review](p1-schema-review.md) is approved. INGESTION-01 is implemented
+and verified against real PostgreSQL after scoped Gate C approval. The final full
+API suite passed 157/157 tests; [execution evidence](ingestion-01-migration-review.md)
+records the retained owned stacks and timing correction. LEDGER-01.1 is next.
 
 ## 3. At-a-glance phase matrix
 
 | Phase | Database delivery | Backend delivery | Frontend delivery | What the operator can actually do |
 | --- | --- | --- | --- | --- |
 | P0 | Existing pool and real disposable-DB health probe; no domain tables | Finish validation, safe problems, health, and trusted local provisioning | Safe BFF, query/form foundation, existing preparation page with service-readiness state | Open the local app and see truthful API/database readiness; financial features are not claimed |
-| P1 | Inbox prerequisite plus accounts, journals, postings, constraints and immutable history | Post controlled synthetic fixtures; read ledger; perform one full reversal | Ledger list, accounts, journal detail and reason/confirmation dialog | Inspect and reverse an unmatched synthetic payment; see both original and reversal |
+| P1 | IN_PROGRESS | Schema approved; INGESTION-01 verified with real PostgreSQL and full 157/157 API tests; LEDGER-01.1 next. | Ledger list, accounts, journal detail and reason/confirmation dialog | Inspect and reverse an unmatched synthetic payment; see both original and reversal |
 | P2 | Durable inbox identity, processing version, due-time and outcome consistency | Verify signed simulator events; accept, dispatch, process, recover and retry | Processing list/detail/retry plus links to the existing ledger | Send a signed simulated payment, see it complete once, inspect it, and recover a retryable failure |
 | P3 | Invoices, approval links, allocation uniqueness and coordinated reversal | Row import, candidate discovery, explicit approval, history and invoice-aware reversal | Invoice import/list, comparison/approval/history, extended ledger reversal feedback | Import → choose payment → approve → reverse if needed → review invoice with history preserved |
 | P4 | Fresh reviewed disposable schema/fixture reproducibility | Final cross-module, recovery, security and contract checks | Cross-flow browser/accessibility regression and documented demonstration | Follow a clean local setup and reproduce the complete synthetic demonstration |

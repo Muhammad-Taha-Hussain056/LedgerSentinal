@@ -368,3 +368,32 @@ checks Scrollbar; the project-owned ui-contract test separately verifies all
 additional documented canonical owners and evidence, including readiness,
 Button, form errors and query cache. Neither static check substitutes for browser
 interaction proof.
+
+## INGESTION-01 offline implementation (2026-12-02 handoff)
+
+No dependency changes. Drizzle ORM 0.45.4/Kit 0.31.11 generate the inbox table,
+checks, three indexes and ordered custom immutability migration metadata offline.
+Versions use bigint and database instants use string mode; the existing pg adapter
+returns timestamp text to Drizzle, avoiding Date's millisecond truncation. These
+are mapping checks, not PostgreSQL execution proof. Zod 4's options array needs an
+explicit nonempty narrowing before passing it to pgEnum; contract values are not
+duplicated in a local enum.
+
+The separate migration guard and Gate C remain active. The concrete packet is
+[ingestion-01-migration-review.md](ingestion-01-migration-review.md); it fingerprints
+22 direct inputs and refuses changed files, missing acknowledgement/authorization,
+existing owned namespace reuse, non-test targets and shared cleanup. At the offline
+checkpoint only refusal/guard tests had run; approved runtime evidence follows.
+The P0 service runner does not install this new schema and cannot establish the
+new inbox gate. After execution approval, use the reviewed inbox runner for the
+full API suite with the installed schema and distinct runtime/migrator roles.
+
+INGESTION-01 runtime follow-up: execution approval was received and the reviewed
+SQL/roles were applied. All 26 inbox database cases passed initially; the full
+suite had one existing health HTTP 5-second deadline failure. That integration
+file now has a bounded 15-second Jest budget for Nest startup, the existing
+6-second dependency probe and shutdown; assertions/application behavior are
+unchanged. The updated 23-input package reused identical SQL in fresh project
+ledgersentinel-p1-inbox-20261202-rerun and passed all 157 tests across 12 suites.
+Both original and rerun services are stopped and data retained. No dependency
+changes, reset, later ledger migration or full P1 completion occurred.

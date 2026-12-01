@@ -1,6 +1,6 @@
 # LedgerSentinel Implementation Plan
 
-> **For agentic workers:** Use `superpowers:executing-plans` for task-by-task work, or `superpowers:subagent-driven-development` only if selected. The user authorized SETUP-06.1 and resumed its completion on 2026-11-19. SETUP-06.1 is verified; SETUP-06.2 is next and not started. Do not commit or push unless the user explicitly requests that action. Implementation/continuation approval does not authorize either.
+> **For agentic workers:** Use `superpowers:executing-plans` for task-by-task work, or `superpowers:subagent-driven-development` only if selected. Read the current session handoff for actual task status, user authority and separate database gates. Historical results are not fresh verification.
 
 **Goal:** Deliver the local, synthetic-data LedgerSentinel portfolio MVP without expanding its financial or security scope.  
 **Architecture:** One Next.js app consumes allowlisted NestJS HTTP endpoints. A NestJS modular monolith owns PostgreSQL through repositories; Redis/BullMQ delivers work recoverable from a durable PostgreSQL inbox. Financial writes and reconciliation actions preserve exact money, immutable history, and transactional consistency.  
@@ -12,10 +12,102 @@
 [PR #1](https://github.com/Muhammad-Taha-Hussain056/LedgerSentinal/pull/1).
 Code commit `593c12b` was merged as `399a167`; the local integration tree was
 verified identical to the tested phase tree. The prior uncommitted authentication
-completion was preserved and delivered. P1 is not started and awaits the user's
-instruction; schema, migration execution and deployment remain separately gated.
+completion was preserved and delivered. The user resumed P1 on 2026-12-01.
+Its schema is approved and INGESTION-01 is implemented/checked offline. Migration
+execution was approved and INGESTION-01 is VERIFIED: final full API run passed
+157/157 tests across 12 suites. P1 remains incomplete; LEDGER-01.1 is next.
 
-## Current session handoff - 2026-11-30
+## Current session handoff - 2026-12-02
+
+- **User authority:** The user approved the concrete P1 schema review by replying
+  to its approval request with an instruction to complete implementation, then
+  asked to continue. Schema approval is recorded, not requested again. Original
+  separate Gate C execution was then approved by the user's continuation in reply
+  to the exact execution request. The reviewed inbox SQL/roles were applied to its
+  owned target. No future/production migration authority is inferred. Git delivery remains scoped to verified phase work on
+  development; no P1 phase completion/PR is claimed.
+- **Git preservation:** Still on `phase/p1-ledger-inspection-reversal`, based on
+  clean development `18c5e32`. Existing review/handoff edits were preserved. New
+  schema/migration/tests/runner/review edits are preserved in the verified inbox
+  task checkpoint on this phase branch. No P1 phase PR/merge, reset or discarded
+  edits occurred. The task checkpoint is separate from unfinished P1 delivery.
+- **Current task: INGESTION-01 - VERIFIED.**
+  Fourteen architecture columns and three indexes are defined/exported. Status
+  values derive from shared contracts; Zod's options array is narrowed to a
+  nonempty tuple for the installed Drizzle signature. JSON evidence stays typed,
+  versions use bigint, timestamps use string mapping to retain microseconds.
+  Provider/text/hash/object/counter/finite-time checks and defaults are generated.
+- **Artifacts:** `apps/api/src/database/schema/{webhook-events.schema,index}.ts`;
+  `apps/api/drizzle/0000_inbox_schema.sql`, custom `0001_inbox_immutability.sql`
+  and generated journal/snapshots. The invoker-rights trigger rejects changes to
+  accepted ID/provider/event identity/type/payload/hash/created_at. P2 transition
+  policies and production canonical acceptance hashing remain outside this slice.
+- **Exact execution package:** [ingestion-01-migration-review.md](ingestion-01-migration-review.md)
+  links bootstrap/grants SQL and the guarded `tools/database/verify-inbox.mjs`.
+  It now pins 23 files (including the corrected health integration test and
+  Compose/config/lock/Jest/Drizzle/target guard and
+  metadata) with UTF-8 LF SHA-256 fingerprints. Target is fresh owned project
+  `ledgersentinel-p1-inbox-20261201` (stopped/retained); the identical-SQL rerun
+  uses fresh `ledgersentinel-p1-inbox-20261202-rerun`. Both use loopback port 55432,
+  ledgersentinel_test,
+  distinct ledgersentinel_migrator and ledgersentinel_runtime roles. Passwords
+  are generated in process; no credential files, argv values or output.
+- **Prepared runtime checks:** `test/inbox-schema.int.spec.ts` plus guarded harness
+  and synthetic fixture cover storage rejection, duplicate identity/concurrency,
+  immutable-field trigger behavior and runtime grants/ownership/memberships/
+  database CREATE/TEMP. Negative destructive-rights probes are rollback-only and
+  require prior catalog proof; one synthetic duplicate winner is retained. These
+  tests never migrate/provision/reset a target themselves. All 26 inbox cases
+  passed on both approved test targets. Final full API rerun: 12 suites, 157/157
+  passed, zero skips, exit 0.
+- **Fresh observed offline verification (exit 0 unless noted):**
+
+  | Command | Actual result |
+  | --- | --- |
+  | Initial focused inbox-schema.spec.ts | Expected missing-schema failure before implementation; not a pass |
+  | `npm.cmd --prefix apps/api run test -- --runInBand --runTestsByPath test/inbox-schema.spec.ts` | 4/4 pass: bound parameters/exact JSON, bigint and timestamp mapping, unknown event name |
+  | `npm.cmd --prefix apps/api run db:generate -- --name=inbox_schema` | Generated one 14-column/3-index table migration offline |
+  | `npm.cmd --prefix apps/api run db:generate -- --custom --name=inbox_immutability` | Custom artifact and metadata generated offline; trigger then authored/reviewed |
+  | `npm.cmd --prefix apps/api run db:generate` | Second generation: no schema changes, nothing to migrate |
+  | `npm.cmd --prefix apps/api run typecheck` / `lint` / `build` | Passed; typecheck/lint include prepared integration files; build includes contracts consumer |
+  | `npm.cmd --prefix apps/api run test:unit` | 9 suites, 127/127; all PostgreSQL integration suites intentionally not invoked |
+  | `node --check tools/database/verify-inbox.mjs` | Passed syntax check |
+  | `node --test tools/database/verify-inbox.test.mjs` | 3/3 pass; approval/fingerprint refusal and secret-output checks only, no startup/migration |
+  | Final review-document/manifest/journal audit and `git diff --check` | Passed: 22 inputs, exact two-migration journal, one table, local links and honest unverified DB status |
+
+- **Independent review:** Database/SQL reviewer PASSED static review after direct
+  execution inputs were added to fingerprints and prepared catalog assertions
+  expanded to database CREATE/TEMP and enum/function ownership. No concrete static
+  SQL blocker remains. This is not actual engine/privilege verification. The
+  schema fixture's SHA(JSON.stringify) is explicitly test-only, not acceptance
+  canonicalization or production duplicate-content behavior.
+- **Actual execution (2026-12-02):** Approved runner applied the reviewed role
+  bootstrap, migrations 0000/0001 and grants. Inbox integration: 26/26 passed.
+  Full API: 156/157 passed (12 suites); existing health HTTP test timed out at
+  5 seconds. Original owned project was stopped; volume/data retained. No reset.
+- **Correction:** Existing composed-health test now has a 15-second integration
+  deadline to accommodate Nest startup, its bounded 6-second dependency probe and
+  shutdown. Assertions/security behavior remain unchanged. Updated typecheck,
+  lint and 3 guard tests passed. Fresh owned rerun with identical four SQL digests
+  passed 157/157 across 12 suites with exit 0; the runner stopped the owned service.
+  The manifest binds 23 files including that test. Independent
+  static correction review PASSED. This routine test rerun stays within the
+  approved synthetic target class and preserves the original volume.
+- **Final runtime evidence:** `ALLOW_TEST_DATABASE_MIGRATIONS=reviewed` with
+  `node tools/database/verify-inbox.mjs --apply-reviewed-ingestion-01` completed
+  successfully on fresh ledgersentinel-p1-inbox-20261202-rerun. Actual full Jest
+  output: 12 suites passed, 157 tests passed, no skips, 19.861s, exit 0. Both owned
+  projects are stopped and retained. The original 156/157 result is retained above
+  as failed-run history, not substituted for this final pass.
+- **Git checkpoint:** The focused commit `feat: define and verify durable inbox
+  schema` records this verified slice, reviewed schema/migration package, test
+  timing correction and handoff on the P1 branch. A task checkpoint is not P1
+  phase completion; no phase PR/merge yet. Use git log for its exact revision.
+- **Next action:** LEDGER-01.1 accounts/journal schema implementation under the
+  already approved P1 design. Generate/review its SQL before separately authorizing
+  that new migration package. No later ledger migration has been applied.
+
+## Historical P0 delivery handoff - 2026-11-30
 
 - **Scope and authority:** Finish P0, then stop and await instruction before P1.
   The user explicitly authorized scoped commits/pushes/PR/merge and corrected the
@@ -139,7 +231,7 @@ The attached task-template request guides the slicing format. Where its examples
 
 **Gate B — Toolchain/environment:** Approve the compatible exact-version matrix and the disposable local environment. The attachment requests PostgreSQL 16 and Redis 7.2; treat those as proposed major/minor container targets, with supported patch/image digests checked before pinning. Preserve Node 24.10.x–24.x and pnpm 10.24.0 unless explicitly revised.
 
-**Gate C — Database:** Review generated SQL, custom invariant migrations, privileges, and the target environment before applying migrations. No migration execution is authorized now.
+**Gate C — Database:** Review generated SQL, custom invariant migrations, privileges, and the target environment before applying migrations. INGESTION-01 execution was explicitly approved for its reviewed owned-test package and is verified; later migration packages still require their own execution authority. No resets, production migration or deployment is authorized.
 
 **Gate D — Feature completion:** Complete the feature's tests, typecheck/build, lint, and bounded diff review before advancing. Schema/contract changes have one owner each. Use specialist review at the schema and final integration gates rather than for each small task.
 
@@ -303,11 +395,24 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. P
 
 ## 6. Shared schema prerequisite — INGESTION-01
 
+### P1-REVIEW-01 - Review the existing schema before implementation
+- [x] **Review deliverable:** Concrete [P1 schema approval package](p1-schema-review.md), based on the existing architecture; read-only architect and independent database-verifier audit complete.
+- [x] **User schema approval:** Received in reply to the concrete approval request; implementation authorized. Migration execution remains separate.
+- **Files:** `docs/p1-schema-review.md`, this task/handoff register and `docs/phases.md`.
+- **Verification:** Static scope/column/index/FK/constraint/privilege/dependency review; local document/version/link/whitespace checks. No SQL generated or database behavior claimed.
+- **Next dependency:** INGESTION-01 is implemented offline; applying its reviewed SQL/privileges to the named test target remains separately gated.
+
 ### INGESTION-01 — Define the durable inbox schema first
-- [ ] **Goal / dependency:** SETUP-04, SETUP-03.2; schema approval A/C.
+- [x] **Goal / dependency:** SETUP-04, SETUP-03.2; schema approval A/C.
 - **Files:** `apps/api/src/database/schema/webhook-events.schema.ts`, `schema/index.ts`; generated `apps/api/drizzle/` artifacts; `test/inbox-schema.int.spec.ts`.
 - **Deliverable:** Every architecture §5.4 column, including processing_version; immutable event identity/content, status and due-work indexes, uniqueness, nonnegative counters; explicit exports and reviewed generated SQL. This precedes the ledger's source-event FK.
 - **Verification:** `npm --prefix apps/api run db:generate`; after C-authorized application to the disposable DB, `npm --prefix apps/api run test -- --runInBand --runTestsByPath test/inbox-schema.int.spec.ts` — duplicate identity and forbidden payload mutation fail.
+
+- [x] Schema/export, generated 0000 and custom 0001/metadata prepared.
+- [x] Offline boundary tests, unit regression, build/type/lint and no-drift generation passed.
+- [x] Independent static SQL review and fingerprinted execution package complete.
+- [x] Gate C approval, actual migration/role application and PostgreSQL suite: final full 157/157 across 12 suites.
+- **Status:** VERIFIED (2026-12-02). [Concrete execution package](ingestion-01-migration-review.md).
 
 ## 7. M1 — Double-entry ledger engine
 
@@ -694,11 +799,11 @@ These new unchecked tasks fill dependencies exposed by vertical delivery. They f
 
 ## 14. Tracking, handoff, and next authorized action
 
-Completing a task requires naming the actual files/revision, command, observed exit/result, relevant limitations, and next task. A documentation review is not a database-verification pass. A skipped service-dependent suite is not a successful module gate.
+P0 is merged and historically verified. P1's schema is approved and INGESTION-01
+is VERIFIED, including actual migrations, constraints/privileges and the final
+157/157 full API run. Owned original/rerun stacks are stopped and retained.
+P1 is not complete and no P1 phase PR/merge is claimed.
 
-**Current state:** P0 is verified and merged into development through PR #1
-(`399a167`). The handoff records the confirmed delivery and full evidence.
-No P1 schema, financial feature or migration has started.
-
-**Next action:** Wait for the user's P1 instruction. Preserve database schema,
-migration authorization and deployment gates.
+**Next action:** LEDGER-01.1 accounts and journal schemas under the approved P1
+design. Keep generation/review and new migration-execution authority separate.
+Then complete the remaining P1 backend/UI/browser flow in phase order.

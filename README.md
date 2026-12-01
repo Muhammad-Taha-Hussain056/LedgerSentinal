@@ -54,7 +54,9 @@ No containers or migrations are started by these checks. See the disposable-serv
 section in [toolchain details](docs/toolchain.md) before any future environment run.
 
 The full API `test` suite includes database integration tests and requires an
-explicit `TEST_DATABASE_URL`. Use `test:unit` for checks without PostgreSQL.
+explicit `TEST_DATABASE_URL` plus the reviewed installed schema and role boundary.
+INGESTION-01 additionally requires the guarded migration-role configuration for
+its owner/runtime checks. Use `test:unit` for checks without PostgreSQL.
 
 SETUP-05's HTTP checks need no database:
 
@@ -131,3 +133,11 @@ node tools/verification/p0-services.mjs browser
 
 See [UX-CONTRACT.md](UX-CONTRACT.md), [DESIGN.md](DESIGN.md), and the current
 [execution handoff](docs/execution.md) for maintained behavior and actual evidence.
+
+## INGESTION-01 migration verification gate
+
+The inbox schema and migrations are verified against owned PostgreSQL after
+scoped Gate C approval; the final full API suite passed 157/157 tests. [The execution review](docs/ingestion-01-migration-review.md) contains
+the exact SQL, role/grant scope, fingerprinted inputs, disposable target and guarded
+command. Running a marker/CLI flag alone never substitutes for that approval.
+No migrations are applied automatically by API startup, tests or Compose startup.
