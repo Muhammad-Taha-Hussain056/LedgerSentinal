@@ -11,9 +11,10 @@ test('requires the exact task acknowledgement and explicit reviewed migration fl
   assert.throws(() => requireApproval(['--apply-reviewed-ledger-01.1', 'extra'], { ALLOW_TEST_DATABASE_MIGRATIONS: 'reviewed' }));
   assert.doesNotThrow(() => requireApproval(['--apply-reviewed-ledger-01.1'], { ALLOW_TEST_DATABASE_MIGRATIONS: 'reviewed' }));
 });
-test('accepts only the unchanged reviewed files and exact owned target', () => {
+test('refuses the historical package after later posting/protection changes', () => {
   const manifest = JSON.parse(readFileSync('tools/database/ledger-01.1-review.json', 'utf8'));
-  assert.doesNotThrow(() => verifyReview(manifest));
+  // Keep the executed 01.1 packet frozen; the next migration needs its own review.
+  assert.throws(() => verifyReview(manifest));
   assert.throws(() => verifyReview({ ...manifest, target: 'remote/production' }));
   const files = { ...manifest.files, 'apps/api/drizzle/0000_inbox_schema.sql': 'changed' };
   assert.throws(() => verifyReview({ ...manifest, files }));

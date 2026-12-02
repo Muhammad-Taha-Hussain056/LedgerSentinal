@@ -100,7 +100,7 @@ describe('reviewed account and journal row constraints in owned PostgreSQL', () 
         externalPaymentId: row.externalPaymentId.toLowerCase() }).returning()).toHaveLength(1);
     });
   });
-  it('stores one reversal, permits multiple null source/settlement identities, and restricts original deletion', async () => {
+  it('stores one reversal, permits multiple null identities, and preserves immutable originals', async () => {
     await rollback(harness.owner, async (tx) => {
       const first = await original(tx);
       const second = await original(tx);
@@ -109,7 +109,7 @@ describe('reviewed account and journal row constraints in owned PostgreSQL', () 
       await tx.insert(journalEntries).values(reversal);
       await tx.insert(journalEntries).values({ ...reversal, reversalOfId: second.id });
       await rejectsStatement(tx, () => tx.insert(journalEntries).values(reversal), '23505');
-      await rejectsStatement(tx, () => tx.delete(journalEntries).where(eq(journalEntries.id, first.id)), '23503');
+      await rejectsStatement(tx, () => tx.delete(journalEntries).where(eq(journalEntries.id, first.id)), '23514');
     });
   });
   it.each([

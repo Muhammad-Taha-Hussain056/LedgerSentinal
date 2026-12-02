@@ -19,7 +19,7 @@ No schema or business-rule change is required: six tables, single local workspac
 | Phase | Status | Meaning |
 | --- | --- | --- |
 | P0 — Foundation and trusted browser connection | COMPLETE | Verified and merged to development in PR #1 (399a167); delivery handoff PR #2 (18c5e32). |
-| P1 — Inspect and reverse a synthetic payment | IN_PROGRESS | Schema approved; verified inbox checkpoint merged in PR #3 (966ec94). LEDGER-01.1 verified: 209/209 full PostgreSQL-backed API tests. LEDGER-01.2 next. |
+| P1 — Inspect and reverse a synthetic payment | IN_PROGRESS | Schema approved; verified inbox checkpoint merged in PR #3 (966ec94). LEDGER-01.1 verified: 209/209 full PostgreSQL-backed API tests. LEDGER-01.2 verified: 228/228 full API tests. LEDGER-01.3 next. |
 | P2 — Receive and recover payment notifications | NOT_STARTED | Signature verification, durable processing and ingestion UI are upcoming. |
 | P3 — Import invoices and approve matches | NOT_STARTED | Invoice persistence, approval history and reconciliation UI are upcoming. |
 | P4 — Reproducible local portfolio package | NOT_STARTED | Packaging and final whole-system review follow completed vertical flows. |
@@ -35,7 +35,8 @@ and verified against real PostgreSQL after scoped Gate C approval. The final ful
 API suite passed 157/157 tests; [execution evidence](ingestion-01-migration-review.md)
 records the retained owned stacks and timing correction. PR #3 merged that verified
 checkpoint. LEDGER-01.1 is now verified after approved migration execution and
-a full 209/209 PostgreSQL-backed API run. LEDGER-01.2 is next.
+a full 209/209 PostgreSQL-backed API run. LEDGER-01.2 is now verified after approved execution and a full 228/228 API
+run. LEDGER-01.3 is next.
 
 ## 3. At-a-glance phase matrix
 

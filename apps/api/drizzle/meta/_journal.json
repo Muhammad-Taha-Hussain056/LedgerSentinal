@@ -22,6 +22,20 @@
       "when": 1796154196911,
       "tag": "0002_ledger_accounts_journals",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796191048365,
+      "tag": "0003_ledger_postings",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796191049637,
+      "tag": "0004_ledger_immutability",
+      "breakpoints": true
     }
   ]
 }

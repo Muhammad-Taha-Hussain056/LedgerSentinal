@@ -416,3 +416,16 @@ package; guarded runner applied it to the fresh owned local target. Full API
 verification passed 209/209 tests across 14 suites (49 new journal engine cases),
 zero skips, exit 0, 13.352s. Target stopped and retained. Later migrations remain
 gated; next task LEDGER-01.2. This is no P1 completion claim.
+
+LEDGER-01.2 offline follow-up: approved postings schema and immutable journal/posting
+UPDATE/DELETE migration generated/reviewed; runtime remains read-only. Typecheck,
+lint, build and 132/132 unit tests pass; nine packet guards pass without startup.
+Independent database verifier passed static review. New 36-input
+[execution package](ledger-01.2-migration-review.md) is ready; execution approval
+and actual engine/full PostgreSQL verification remain pending. No new dependencies,
+resets or production changes. Ledger completeness/reversal invariants remain LEDGER-01.3.
+
+LEDGER-01.2 execution follow-up: user approval received for its exact reviewed
+package. Guarded runner applied it to the named fresh owned target; 16 suites,
+228/228 tests passed, zero skips, 12.604s, exit 0. Target stopped/retained;
+LEDGER-01.2 is VERIFIED. Next LEDGER-01.3; later SQL execution remains gated.

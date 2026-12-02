@@ -17,7 +17,8 @@ Its schema is approved and INGESTION-01 is implemented/checked offline. Migratio
 execution was approved and INGESTION-01 is VERIFIED: final full API run passed
 157/157 tests across 12 suites and was merged through PR #3. P1 remains incomplete;
 LEDGER-01.1 is now VERIFIED after approved migration execution and a full
-209/209 PostgreSQL-backed API run; LEDGER-01.2 is next.
+209/209 PostgreSQL-backed API run. LEDGER-01.2 is now VERIFIED after approved
+execution and a full 228/228 PostgreSQL-backed API run. LEDGER-01.3 is next.
 
 ## Current session handoff - 2026-12-02
 
@@ -33,8 +34,8 @@ LEDGER-01.1 is now VERIFIED after approved migration execution and a full
 - **Current branch:** `phase/p1-ledger-accounts-journals`, created from clean
   updated development `966ec94`. This was a task checkpoint, not P1 completion.
   All existing work was preserved; the verified LEDGER-01.1 checkpoint is
-  recorded on this branch. No unrelated changes were discarded.
-- **Current task: LEDGER-01.1 - VERIFIED.**
+  recorded in pushed commit `7898cf3` on this branch. Verified LEDGER-01.2 work is preserved in the next scoped checkpoint. No unrelated changes were discarded.
+- **Completed task: LEDGER-01.1 - VERIFIED.**
   Existing approved P1 design was reused; architect provided a bounded checklist,
   with no new design approval requested. Added account/journal schemas, explicit
   exports, generated migration 0002 and metadata; no repositories/endpoints/UI.
@@ -81,9 +82,41 @@ LEDGER-01.1 is now VERIFIED after approved migration execution and a full
 - **Actual execution:** Gate C approval received for this package; migrations and
   runtime read-only grants applied. Full API suite passed 209/209 across 14 suites,
   no skips, exit 0. The runner stopped its owned PostgreSQL service; volume retained.
-- **Exact next action:** LEDGER-01.2 postings and immutable history protections,
-  using the existing approved design. Generate/review a new package before its
-  separate execution gate. P1 remains incomplete; no P2 start or phase PR yet.
+- **Completed task: LEDGER-01.2 - VERIFIED.** Added
+  `postings.schema.ts` (five columns, signed exact money, two RESTRICT FKs, three
+  indexes), migration 0003 and custom 0004 unconditional journal/posting UPDATE/
+  DELETE rejection (including no-op updates). Trigger function is invoker-rights
+  with pg_catalog search path, fixed sanitized 23514 error. No account mutation
+  trigger was added. Runtime financial tables remain SELECT-only until 01.3.
+- **Tests:** `postings-schema.spec.ts` initially failed on the absent module, then
+  passed 2/2. Prepared `ledger-immutability.int.spec.ts` covers signed bounds,
+  precision/special values/FKs/pair uniqueness/timestamps, owner mutation blocks
+  and unchanged rows, physical/catalog ownership and actual runtime denial probes.
+  All prepared mutations/negative DDL probes are rollback-only; catalog proof
+  precedes TRUNCATE/DDL tests. Existing journal deletion regression now expects
+  immutable 23514 instead of FK 23503, with FK catalog/missing-target evidence
+  retained. No protections are disabled for tests.
+- **New offline results (actual exit 0):** typecheck, lint, API build; unit suite
+  11 suites, 132/132 passed, zero skips; syntax check; nine historical/current
+  packet guards passed. Repeat db:generate reported no schema changes. Independent
+  database verifier PASSED static review with no concrete blocker; it ran no tests
+  or database operations. Actual PostgreSQL execution then passed as recorded below.
+- **New package:** [ledger-01.2-migration-review.md](ledger-01.2-migration-review.md)
+  binds 36 UTF-8 LF SHA-256 inputs, new runner/grants, migrations 0000-0004,
+  metadata/schema exports and integration fixtures. Exact fresh owned target
+  `ledgersentinel-p1-ledger-012-20261202`, loopback55432/ledgersentinel_test;
+  distinct private roles/passwords and stop-retain controls unchanged. The
+  executed 01.1 packet stays frozen and its guard now refuses later changes.
+- **Actual LEDGER-01.2 execution:** User continued in reply to the concrete
+  package approval request. All 36 fingerprints passed; guarded runner applied
+  migrations 0000-0004 and reviewed role/grant SQL on fresh owned target
+  `ledgersentinel-p1-ledger-012-20261202`. Full API: 16 suites, 228/228 passed,
+  zero skips, 12.604s, exit 0. Includes 17 new engine tests plus two unit tests.
+  Runner stopped the owned PostgreSQL service; volume retained. No reset/delete.
+- **Exact next action:** LEDGER-01.3 deferred journal completeness, exact balance
+  and inverse reversal under the approved design. Prepare/review its concrete
+  migration package before separate execution authority. P1 remains incomplete;
+  no P2 start, phase PR, production migration or deployment.
 
 ## Historical verified inbox handoff - 2026-12-02
 
@@ -498,10 +531,16 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. P
 - [x] Observe passing journal-schema.int.spec.ts and full real-DB API suite.
 
 ### LEDGER-01.2 — Define postings and immutable history protections
-- [ ] **Goal / dependency:** LEDGER-01.1.
+- [x] **Goal / dependency:** LEDGER-01.1.
 - **Files:** `apps/api/src/database/schema/postings.schema.ts`, `schema/index.ts`; reviewed `apps/api/drizzle/` posting/protection migration; `test/ledger-immutability.int.spec.ts`.
 - **Deliverable:** Signed exact amount checks; unique entry/account pair; indexed RESTRICT relations; journal/posting UPDATE/DELETE engine blocks; runtime account and TRUNCATE/DDL restrictions. Controlled two-account initializer is not a public CRUD API.
 - **Verification:** `npm --prefix apps/api run db:generate`; after C, `npm --prefix apps/api run test -- --runInBand --runTestsByPath test/ledger-immutability.int.spec.ts` — runtime mutations/deletes/truncate and invalid precision fail.
+
+- **Status (2026-12-02): VERIFIED.** Reviewed package execution approved and
+  applied on the fresh owned target. Actual full API: 16 suites, 228/228 tests,
+  zero skips, 12.604s, exit 0. PostgreSQL stopped, volume retained.
+- [x] Postings, immutable-history migration, prepared tests and reviewed execution package.
+- [x] Separate Gate C execution authority and actual PostgreSQL verification.
 
 ### LEDGER-01.3 — Enforce deferred completeness and exact reversal
 - [ ] **Goal / dependency:** LEDGER-01.2; reviewed migration owner only.
@@ -879,7 +918,7 @@ is VERIFIED, including actual migrations, constraints/privileges and the final
 157/157 full API run. Owned original/rerun stacks are stopped and retained.
 P1 is not complete and no P1 phase PR/merge is claimed.
 
-**Next action:** LEDGER-01.2 postings and immutable-history protections under the
-approved P1 design. LEDGER-01.1 is VERIFIED (209/209 full API tests). Keep new
-generation/review and migration-execution authority separate.
+**Next action:** LEDGER-01.3 deferred balance/completeness and inverse reversal.
+LEDGER-01.2 is VERIFIED (228/228 full API tests); new SQL application remains
+separately gated after its concrete review.
 Then complete the remaining P1 backend/UI/browser flow in phase order.
