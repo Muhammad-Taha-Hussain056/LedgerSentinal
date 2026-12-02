@@ -397,3 +397,22 @@ unchanged. The updated 23-input package reused identical SQL in fresh project
 ledgersentinel-p1-inbox-20261202-rerun and passed all 157 tests across 12 suites.
 Both original and rerun services are stopped and data retained. No dependency
 changes, reset, later ledger migration or full P1 completion occurred.
+
+### LEDGER-01.1 offline follow-up - 2026-12-02
+
+Verified inbox checkpoint merged to development through PR #3 (`966ec94`), then
+branch `phase/p1-ledger-accounts-journals` was created. No dependency/toolchain
+changes. New account/journal Drizzle schemas generated migration 0002 offline;
+repeat generation found no changes. Typecheck, lint and API build passed after
+correcting test-only enum/assertion formatting issues. Unit suite: 10/10 suites,
+130/130 tests. Historical/new runner guard tests: 6/6; no database access.
+Independent SQL/runner verifier passed static review. The separate 29-input
+[execution package](ledger-01.1-migration-review.md) has not been applied;
+PostgreSQL tests and Gate C execution approval remain pending. No runtime
+financial writes, production migration, reset or deletion occurred.
+
+LEDGER-01.1 execution follow-up: user approval received for the concrete review
+package; guarded runner applied it to the fresh owned local target. Full API
+verification passed 209/209 tests across 14 suites (49 new journal engine cases),
+zero skips, exit 0, 13.352s. Target stopped and retained. Later migrations remain
+gated; next task LEDGER-01.2. This is no P1 completion claim.

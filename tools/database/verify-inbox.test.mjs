@@ -11,9 +11,10 @@ test('requires the exact task acknowledgement and explicit reviewed migration fl
   assert.throws(() => requireApproval(['--apply-reviewed-ingestion-01', 'extra'], { ALLOW_TEST_DATABASE_MIGRATIONS: 'reviewed' }));
   assert.doesNotThrow(() => requireApproval(['--apply-reviewed-ingestion-01'], { ALLOW_TEST_DATABASE_MIGRATIONS: 'reviewed' }));
 });
-test('accepts only the unchanged reviewed files and exact owned target', () => {
+test('refuses the historical package after later ledger metadata/schema changes', () => {
   const manifest = JSON.parse(readFileSync('tools/database/ingestion-01-review.json', 'utf8'));
-  assert.doesNotThrow(() => verifyReview(manifest));
+  // Preserve the executed inbox fingerprints; later migrations must use a new reviewed package.
+  assert.throws(() => verifyReview(manifest));
   assert.throws(() => verifyReview({ ...manifest, target: 'remote/production' }));
   const files = { ...manifest.files, 'apps/api/drizzle/0000_inbox_schema.sql': 'changed' };
   assert.throws(() => verifyReview({ ...manifest, files }));

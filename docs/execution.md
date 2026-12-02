@@ -15,9 +15,77 @@ verified identical to the tested phase tree. The prior uncommitted authenticatio
 completion was preserved and delivered. The user resumed P1 on 2026-12-01.
 Its schema is approved and INGESTION-01 is implemented/checked offline. Migration
 execution was approved and INGESTION-01 is VERIFIED: final full API run passed
-157/157 tests across 12 suites. P1 remains incomplete; LEDGER-01.1 is next.
+157/157 tests across 12 suites and was merged through PR #3. P1 remains incomplete;
+LEDGER-01.1 is now VERIFIED after approved migration execution and a full
+209/209 PostgreSQL-backed API run; LEDGER-01.2 is next.
 
 ## Current session handoff - 2026-12-02
+
+- **Git integration observed:** On the user's instruction to merge/branch before
+  next work, verified inbox commit `15df00afe6cfccba95edd26a08c9326df0cd9a9c`
+  was merged through [PR #3](https://github.com/Muhammad-Taha-Hussain056/LedgerSentinal/pull/3)
+  into development as `966ec941d08b794335668976d7d4625b5a38128f`. Exact head/base,
+  mergeable=true/clean, zero commit statuses/check runs/reviews/active branch rules
+  were observed before merging. GitHub confirmed merged=true. Local development
+  fast-forwarded; `git diff --exit-code 15df00a HEAD` passed (identical tree).
+  A PowerShell array-wrapper initially falsely blocked the gate check; inspecting
+  actual empty review/rule arrays resolved it before merge. No bypass occurred.
+- **Current branch:** `phase/p1-ledger-accounts-journals`, created from clean
+  updated development `966ec94`. This was a task checkpoint, not P1 completion.
+  All existing work was preserved; the verified LEDGER-01.1 checkpoint is
+  recorded on this branch. No unrelated changes were discarded.
+- **Current task: LEDGER-01.1 - VERIFIED.**
+  Existing approved P1 design was reused; architect provided a bounded checklist,
+  with no new design approval requested. Added account/journal schemas, explicit
+  exports, generated migration 0002 and metadata; no repositories/endpoints/UI.
+  Unconstrained numeric/string timestamps preserve exact money and microseconds.
+  Fixed account pairs, USD, finite/positive/scale/magnitude, evidence/actor/kind,
+  non-self reversal, RESTRICT FKs, identity uniqueness and query indexes match
+  the approved design. No runtime financial writes or initializer are enabled.
+- **Execution package:** [ledger-01.1-migration-review.md](ledger-01.1-migration-review.md),
+  `tools/database/{verify-journal-schema.mjs,ledger-01.1-review.json,ledger-01.1-runtime-grants.sql}`.
+  Twenty-nine UTF-8 LF SHA-256 inputs bind the exact package. Fresh owned target
+  `ledgersentinel-p1-ledger-011-20261202`, loopback 55432/ledgersentinel_test;
+  distinct private migration/runtime roles; process-only random passwords; stop
+  only and retain volumes. Installs unchanged inbox migrations plus 0002. Runtime
+  gets SELECT only on the new tables; prepared row tests use rollback-only owner
+  transactions. The user approved the concrete package by continuing in reply
+  to its execution request. Its exact 29 fingerprints passed; reviewed bootstrap,
+  migrations 0000/0001/0002 and read-only grants were applied on the owned target.
+- **Verification actually observed (exit 0 unless stated):**
+
+  | Check | Result |
+  | --- | --- |
+  | Initial journal-schema.spec.ts | Missing account-schema module failure before implementation; not a pass |
+  | Focused journal-schema.spec.ts | 3/3 passed |
+  | `npm.cmd --prefix apps/api run db:generate -- --name=ledger_accounts_journals` | Generated 0002: accounts 6 columns/2 indexes; journals 13 columns/6 indexes/2 FKs; inbox unchanged |
+  | Repeat `npm.cmd --prefix apps/api run db:generate` | No schema changes, nothing to migrate |
+  | `npm.cmd --prefix apps/api run typecheck` | Passed after correcting a test fixture's widened enum; initial type error retained as failed history |
+  | `npm.cmd --prefix apps/api run lint` | Passed after replacing an unsafe Jest asymmetric matcher and fixing multiline call formatting; initial two lint findings were not a pass |
+  | `npm.cmd --prefix apps/api run build` | Passed, including compiled contracts consumer |
+  | `npm.cmd --prefix apps/api run test:unit` | 10 suites, 130/130 passed, zero skips; integration suites intentionally excluded |
+  | `node --check tools/database/verify-journal-schema.mjs` | Passed |
+  | `node --test tools/database/verify-inbox.test.mjs tools/database/verify-journal-schema.test.mjs` | 6/6 passed; guards only, no startup/migration |
+  | `ALLOW_TEST_DATABASE_MIGRATIONS=reviewed` + `node tools/database/verify-journal-schema.mjs --apply-reviewed-ledger-01.1` | Applied reviewed package; 14 suites, 209/209 tests, zero skips, 13.352s, exit 0; includes 49 new engine tests |
+
+- **Final audit:** All 29 fingerprints, exact three-migration journal and review
+  links checked successfully; `git diff --check` passed. Final corrected typecheck
+  and 6/6 packet guards passed again.
+- **Review:** Independent database verifier PASSED static schema/SQL/metadata/
+  privileges/runner review, no concrete blocker. It performed no builds/tests or
+  database execution. Later immutable journal/posting, completeness/balance and
+  inverse-reversal protections remain LEDGER-01.2/01.3; this is no financial-flow
+  completion claim. The executed inbox packet stays frozen and its guard test
+  now expects refusal after the later shared schema/journal changes; current full
+  DB verification uses the separate new package.
+- **Actual execution:** Gate C approval received for this package; migrations and
+  runtime read-only grants applied. Full API suite passed 209/209 across 14 suites,
+  no skips, exit 0. The runner stopped its owned PostgreSQL service; volume retained.
+- **Exact next action:** LEDGER-01.2 postings and immutable history protections,
+  using the existing approved design. Generate/review a new package before its
+  separate execution gate. P1 remains incomplete; no P2 start or phase PR yet.
+
+## Historical verified inbox handoff - 2026-12-02
 
 - **User authority:** The user approved the concrete P1 schema review by replying
   to its approval request with an instruction to complete implementation, then
@@ -417,10 +485,17 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. P
 ## 7. M1 — Double-entry ledger engine
 
 ### LEDGER-01.1 — Define accounts and journals
-- [ ] **Goal / dependency:** INGESTION-01; schema approval A/C.
+- [x] **Goal / dependency:** INGESTION-01; schema approval A/C.
 - **Files:** `apps/api/src/database/schema/accounts.schema.ts`, `journal-entries.schema.ts`, `schema/index.ts`; generated migrations; `test/journal-schema.int.spec.ts`.
 - **Deliverable:** Architecture §5.3/5.5 columns, USD/sign/precision/kind checks, fixed account codes, source-event/external-payment/reversal uniqueness, RESTRICT FKs and query indexes. Do not silently substitute rounding numeric(18,2).
 - **Verification:** `npm --prefix apps/api run db:generate`; after reviewed test migration, `npm --prefix apps/api run test -- --runInBand --runTestsByPath test/journal-schema.int.spec.ts` — kind/identity/precision violations rejected.
+
+- **Status (2026-12-02): VERIFIED.** Concrete package approved and applied to its
+  fresh owned test target. Full API: 14 suites, 209/209 passed, zero skips, exit 0;
+  includes 49 new journal engine cases. Target stopped, volume retained.
+- [x] Approved schema implemented; SQL generated/reviewed; type/lint/build/unit and runner guards pass.
+- [x] Apply reviewed test-target package after Gate C execution approval.
+- [x] Observe passing journal-schema.int.spec.ts and full real-DB API suite.
 
 ### LEDGER-01.2 — Define postings and immutable history protections
 - [ ] **Goal / dependency:** LEDGER-01.1.
@@ -804,6 +879,7 @@ is VERIFIED, including actual migrations, constraints/privileges and the final
 157/157 full API run. Owned original/rerun stacks are stopped and retained.
 P1 is not complete and no P1 phase PR/merge is claimed.
 
-**Next action:** LEDGER-01.1 accounts and journal schemas under the approved P1
-design. Keep generation/review and new migration-execution authority separate.
+**Next action:** LEDGER-01.2 postings and immutable-history protections under the
+approved P1 design. LEDGER-01.1 is VERIFIED (209/209 full API tests). Keep new
+generation/review and migration-execution authority separate.
 Then complete the remaining P1 backend/UI/browser flow in phase order.

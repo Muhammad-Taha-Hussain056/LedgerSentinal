@@ -285,3 +285,15 @@ INGESTION-01 is implemented and runtime VERIFIED after its separate execution
 approval. See [migration execution review](ingestion-01-migration-review.md) for
 exact SQL, roles, fingerprints, retained targets and final 157/157 API evidence.
 Later ledger migration application still requires review and execution authority.
+
+- LEDGER-01.1 implementation, generated 0002 SQL and independent static review:
+  complete on 2026-12-02. Typecheck/lint/build and 130 unit tests pass; engine
+  verification and separate migration execution authority remain pending in the
+  [concrete review package](ledger-01.1-migration-review.md). No new schema approval
+  is needed for this already approved slice.
+
+LEDGER-01.1 execution follow-up: user approval received for the concrete review
+package; guarded runner applied it to the fresh owned local target. Full API
+verification passed 209/209 tests across 14 suites (49 new journal engine cases),
+zero skips, exit 0, 13.352s. Target stopped and retained. Later migrations remain
+gated; next task LEDGER-01.2. This is no P1 completion claim.
