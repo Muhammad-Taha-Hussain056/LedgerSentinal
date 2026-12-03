@@ -1,6 +1,6 @@
 # LedgerSentinel — Three-Tier Delivery Phases
 
-**Updated:** 2026-12-02.
+**Updated:** 2026-12-03.
 **Authority:** Planning update requested by the user. No development, migration execution, installation, commit, push, or deployment is authorized by this file.
 **Baseline:** [Product](product.md), [architecture](architecture.md), [task register and handoff](execution.md), and the installed-version record in [toolchain](toolchain.md).
 
@@ -19,7 +19,7 @@ No schema or business-rule change is required: six tables, single local workspac
 | Phase | Status | Meaning |
 | --- | --- | --- |
 | P0 — Foundation and trusted browser connection | COMPLETE | Verified and merged to development in PR #1 (399a167); delivery handoff PR #2 (18c5e32). |
-| P1 — Inspect and reverse a synthetic payment | IN_PROGRESS | Schema approved; verified inbox checkpoint merged in PR #3 (966ec94). LEDGER-01.1 verified: 209/209 full PostgreSQL-backed API tests. LEDGER-01.2 verified: 228/228 full API tests. LEDGER-01.3 next. |
+| P1 — Inspect and reverse a synthetic payment | IN_PROGRESS | Schema approved; verified inbox checkpoint merged in PR #3 (966ec94). LEDGER-01.1 verified: 209/209 full PostgreSQL-backed API tests. LEDGER-01.2 verified: 228/228 full API tests. LEDGER-01.3 verified: 251/251 full API tests. LEDGER-02.1 next. |
 | P2 — Receive and recover payment notifications | NOT_STARTED | Signature verification, durable processing and ingestion UI are upcoming. |
 | P3 — Import invoices and approve matches | NOT_STARTED | Invoice persistence, approval history and reconciliation UI are upcoming. |
 | P4 — Reproducible local portfolio package | NOT_STARTED | Packaging and final whole-system review follow completed vertical flows. |
@@ -36,7 +36,8 @@ API suite passed 157/157 tests; [execution evidence](ingestion-01-migration-revi
 records the retained owned stacks and timing correction. PR #3 merged that verified
 checkpoint. LEDGER-01.1 is now verified after approved migration execution and
 a full 209/209 PostgreSQL-backed API run. LEDGER-01.2 is now verified after approved execution and a full 228/228 API
-run. LEDGER-01.3 is next.
+run. LEDGER-01.3 is now verified after approved execution and a full 251/251
+API run. LEDGER-02.1 is next.
 
 ## 3. At-a-glance phase matrix
 

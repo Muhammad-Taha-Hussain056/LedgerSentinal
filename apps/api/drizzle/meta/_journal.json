@@ -36,6 +36,13 @@
       "when": 1796191049637,
       "tag": "0004_ledger_immutability",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796193421830,
+      "tag": "0005_ledger_balance_and_reversal",
+      "breakpoints": true
     }
   ]
 }

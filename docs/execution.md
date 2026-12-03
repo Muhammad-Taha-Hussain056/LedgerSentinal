@@ -18,9 +18,10 @@ execution was approved and INGESTION-01 is VERIFIED: final full API run passed
 157/157 tests across 12 suites and was merged through PR #3. P1 remains incomplete;
 LEDGER-01.1 is now VERIFIED after approved migration execution and a full
 209/209 PostgreSQL-backed API run. LEDGER-01.2 is now VERIFIED after approved
-execution and a full 228/228 PostgreSQL-backed API run. LEDGER-01.3 is next.
+execution and a full 228/228 PostgreSQL-backed API run. LEDGER-01.3 is now
+VERIFIED after approved execution and a full 251/251 PostgreSQL-backed API run.
 
-## Current session handoff - 2026-12-02
+## Current session handoff - 2026-12-03
 
 - **Git integration observed:** On the user's instruction to merge/branch before
   next work, verified inbox commit `15df00afe6cfccba95edd26a08c9326df0cd9a9c`
@@ -34,7 +35,8 @@ execution and a full 228/228 PostgreSQL-backed API run. LEDGER-01.3 is next.
 - **Current branch:** `phase/p1-ledger-accounts-journals`, created from clean
   updated development `966ec94`. This was a task checkpoint, not P1 completion.
   All existing work was preserved; the verified LEDGER-01.1 checkpoint is
-  recorded in pushed commit `7898cf3` on this branch. Verified LEDGER-01.2 work is preserved in the next scoped checkpoint. No unrelated changes were discarded.
+  recorded in pushed commit `7898cf3` on this branch. Verified LEDGER-01.2 work is committed and pushed as `414849a`. New
+  LEDGER-01.3 work remains uncommitted and preserved. No unrelated changes were discarded.
 - **Completed task: LEDGER-01.1 - VERIFIED.**
   Existing approved P1 design was reused; architect provided a bounded checklist,
   with no new design approval requested. Added account/journal schemas, explicit
@@ -113,10 +115,51 @@ execution and a full 228/228 PostgreSQL-backed API run. LEDGER-01.3 is next.
   `ledgersentinel-p1-ledger-012-20261202`. Full API: 16 suites, 228/228 passed,
   zero skips, 12.604s, exit 0. Includes 17 new engine tests plus two unit tests.
   Runner stopped the owned PostgreSQL service; volume retained. No reset/delete.
-- **Exact next action:** LEDGER-01.3 deferred journal completeness, exact balance
-  and inverse reversal under the approved design. Prepare/review its concrete
-  migration package before separate execution authority. P1 remains incomplete;
-  no P2 start, phase PR, production migration or deployment.
+- **Completed task: LEDGER-01.3 - VERIFIED.** Added custom
+  migration 0005 with empty financial-store preflight, shared invoker validator
+  and AFTER INSERT ROW constraint triggers on journal headers and postings,
+  DEFERRABLE INITIALLY DEFERRED. Final state requires two distinct permitted
+  accounts, exact zero sum/header signs/magnitude; reversal requires original
+  PAYMENT, equal amount/currency/settlement microseconds, two original legs and
+  two exact inverse legs. Existing immutable triggers and identity/pair uniqueness
+  remain. Runtime financial SELECT-only permissions are retained until the later
+  reviewed unit-of-work package; no runtime financial writes or seeds enabled.
+- **Prepared tests:** `ledger-balance.int.spec.ts`,
+  `ledger-reversal-invariant.int.spec.ts`, `ledger-invariant-fixture.ts`.
+  Valid-state probes force pending checks inside rollback-only transactions;
+  actual invalid-COMMIT tests for zero/one leg assert 23514 and prove every
+  attempted account/event/header/posting ID absent. Installed Drizzle transaction
+  code was inspected: dedicated pool client, ROLLBACK on COMMIT failure, finally
+  release. Independent posting trigger forced while header trigger remains
+  deferred; other probes cover exact limits, wrong magnitudes/signs, empty header
+  beside valid header, immediate mode, append uniqueness, inverse reversal/time,
+  missing original legs, reversal-of-reversal and duplicate reversal identity.
+  No successful durable commit or two-session concurrency evidence is claimed.
+- **Offline evidence:** custom artifact generation succeeded, repeat generation
+  found no schema changes. Typecheck/lint/build passed after removing one unused
+  test import (initial lint failure was not a pass). Unit suite passed 132/132
+  across 11 suites, zero skips; new integration suites intentionally not invoked.
+  Runner syntax and 12 historical/current packet guards passed with no startup.
+  Independent database verifier PASSED static SQL/security/metadata/runner review,
+  no concrete blocker; it performed no builds/tests/database operations.
+- **New exact package:** [ledger-01.3-migration-review.md](ledger-01.3-migration-review.md)
+  with 42 UTF-8 LF SHA-256 inputs. Fresh owned project
+  `ledgersentinel-p1-ledger-013-20261202`, loopback55432/ledgersentinel_test,
+  existing private migration/runtime roles and process-only random passwords.
+  Installs unchanged 0000-0004 plus new 0005, reviewed grants, full API tests,
+  then stops only the owned service and retains its volume. The user approved this exact package by continuing in reply to its execution
+  request on December 3; actual execution results follow. Executed 01.2 packet stays frozen; its guard now refuses
+  the expanded migration journal. No prior target is modified.
+- **Actual LEDGER-01.3 execution (2026-12-03):** All 42 fingerprints passed;
+  guarded runner applied migrations 0000-0005 and reviewed roles/grants on fresh
+  owned project `ledgersentinel-p1-ledger-013-20261202`. Full API: 18 suites,
+  251/251 tests passed, zero skips, 51.355s, exit 0. Includes all 23 new deferred
+  balance/reversal tests. Invalid COMMIT and fixture-absence checks passed. Runner
+  stopped its owned PostgreSQL service and retained its volume. No reset/delete.
+- **Exact next action:** LEDGER-02.1 immutable read repositories/projections under
+  the approved design. Keep runtime financial writes disabled until the reviewed
+  unit of work. P1 remains incomplete; no P2 start, phase PR, production migration
+  or deployment. Preserve all changes and continue on the P1 branch.
 
 ## Historical verified inbox handoff - 2026-12-02
 
@@ -332,7 +375,7 @@ The attached task-template request guides the slicing format. Where its examples
 
 **Gate B — Toolchain/environment:** Approve the compatible exact-version matrix and the disposable local environment. The attachment requests PostgreSQL 16 and Redis 7.2; treat those as proposed major/minor container targets, with supported patch/image digests checked before pinning. Preserve Node 24.10.x–24.x and pnpm 10.24.0 unless explicitly revised.
 
-**Gate C — Database:** Review generated SQL, custom invariant migrations, privileges, and the target environment before applying migrations. INGESTION-01 execution was explicitly approved for its reviewed owned-test package and is verified; later migration packages still require their own execution authority. No resets, production migration or deployment is authorized.
+**Gate C — Database:** Review generated SQL, custom invariant migrations, privileges, and the target environment before applying migrations. INGESTION-01 and LEDGER-01.1/01.2/01.3 executions were explicitly approved for their reviewed owned-test packages and are verified; later migration packages still require their own execution authority. No resets, production migration or deployment is authorized.
 
 **Gate D — Feature completion:** Complete the feature's tests, typecheck/build, lint, and bounded diff review before advancing. Schema/contract changes have one owner each. Use specialist review at the schema and final integration gates rather than for each small task.
 
@@ -543,10 +586,17 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. P
 - [x] Separate Gate C execution authority and actual PostgreSQL verification.
 
 ### LEDGER-01.3 — Enforce deferred completeness and exact reversal
-- [ ] **Goal / dependency:** LEDGER-01.2; reviewed migration owner only.
+- [x] **Goal / dependency:** LEDGER-01.2; reviewed migration owner only.
 - **Files:** Reviewed `apps/api/drizzle/` invariant migration; `apps/api/test/ledger-balance.int.spec.ts`, `ledger-reversal-invariant.int.spec.ts`.
 - **Deliverable:** Header and posting insertion trigger coverage; exactly two correct account/sign legs and zero sum; exact inverse reversal of a PAYMENT; one reversal only. Existing completed journals cannot gain new legs. Review schema with the database verifier before applying.
 - **Verification:** `npm --prefix apps/api run test -- --runInBand --runTestsByPath test/ledger-balance.int.spec.ts test/ledger-reversal-invariant.int.spec.ts` — empty/one-leg/imbalanced/wrong-account/later-append and reversal-of-reversal cases roll back in PostgreSQL.
+
+- **Status (2026-12-03): VERIFIED.** Concrete reviewed package approved and
+  applied on its fresh owned target. Actual full API: 18 suites, 251/251 passed,
+  zero skips, 51.355s, exit 0. Includes 23 new deferred balance/reversal cases;
+  target stopped and retained. No successful financial commit/concurrency claim.
+- [x] Approved invariants implemented; prepared tests, package and static review.
+- [x] Separate Gate C execution authority and actual PostgreSQL verification.
 
 ### LEDGER-02.1 — Implement immutable ledger repositories and projections
 - [ ] **Goal / dependency:** LEDGER-01.3, SETUP-03.2.
@@ -918,7 +968,7 @@ is VERIFIED, including actual migrations, constraints/privileges and the final
 157/157 full API run. Owned original/rerun stacks are stopped and retained.
 P1 is not complete and no P1 phase PR/merge is claimed.
 
-**Next action:** LEDGER-01.3 deferred balance/completeness and inverse reversal.
-LEDGER-01.2 is VERIFIED (228/228 full API tests); new SQL application remains
-separately gated after its concrete review.
+**Next action:** LEDGER-02.1 read repositories/projections. LEDGER-01.3 is VERIFIED
+(251/251 full API tests). Keep financial writes behind the later reviewed unit of
+work and preserve the approved phase delivery order.
 Then complete the remaining P1 backend/UI/browser flow in phase order.

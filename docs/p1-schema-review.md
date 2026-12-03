@@ -310,3 +310,20 @@ LEDGER-01.2 execution follow-up: user approval received for its exact reviewed
 package. Guarded runner applied it to the named fresh owned target; 16 suites,
 228/228 tests passed, zero skips, 12.604s, exit 0. Target stopped/retained;
 LEDGER-01.2 is VERIFIED. Next LEDGER-01.3; later SQL execution remains gated.
+
+LEDGER-01.3 offline follow-up: custom deferred header/posting INSERT constraints
+and inverse-reversal validator generated/reviewed. Typecheck/lint/build, 132 unit
+tests and 12 packet guards passed after one unused test import was corrected.
+Independent database verifier passed static review. New
+[42-input execution package](ledger-01.3-migration-review.md) awaits separate Gate C
+execution approval and actual engine/full PostgreSQL tests. No new dependencies,
+runtime financial writes, seeds, resets or production changes. Valid rollback
+probes are not successful durable-commit or concurrency evidence.
+
+LEDGER-01.3 execution follow-up (2026-12-03): user approved the concrete package.
+The guarded runner applied all reviewed SQL on its fresh owned target; full API
+passed 251/251 tests across 18 suites, zero skips, 51.355s, exit 0. Includes 23 new
+deferred balance/reversal tests and actual invalid-COMMIT atomic absence proof.
+Target stopped/retained; no reset or production work. LEDGER-01.3 is VERIFIED;
+next LEDGER-02.1. Successful durable financial commits/concurrency remain later
+operation evidence; runtime financial tables are still read-only.
