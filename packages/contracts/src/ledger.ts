@@ -4,7 +4,6 @@ import {
   actorIdSchema, businessTextSchema, currencySchema, idSchema, invoiceStatusSchema,
   nullableReferenceSchema, positiveMoneyOutputSchema, postingMoneySchema, utcInstantSchema,
 } from './domain-primitives';
-import { canonicalMoneySchema } from './money';
 import { paginationQuerySchema } from './pagination';
 import { listEnvelopeSchema, successEnvelopeSchema } from './problem';
 
@@ -14,9 +13,12 @@ export const journalKindSchema = z.enum(['PAYMENT', 'REVERSAL']);
 export const accountQuerySchema = paginationQuerySchema;
 export const journalQuerySchema = paginationQuerySchema.safeExtend({ kind: journalKindSchema.optional() });
 export const journalParamsSchema = z.strictObject({ id: idSchema });
+/** Aggregated balances can exceed any single posting's permitted magnitude. */
+export const accountBalanceSchema = z.string().regex(/^-?(?:0|[1-9][0-9]*)\.[0-9]{2}$/)
+  .refine((value) => value !== '-0.00', 'Use canonical exact account balance');
 export const accountViewSchema = z.strictObject({
   id: idSchema, code: accountCodeSchema, name: businessTextSchema, type: accountTypeSchema,
-  currency: currencySchema, netDebitBalance: canonicalMoneySchema,
+  currency: currencySchema, netDebitBalance: accountBalanceSchema,
 });
 export const journalSummarySchema = z.strictObject({
   id: idSchema, kind: journalKindSchema, amount: positiveMoneyOutputSchema, currency: currencySchema,

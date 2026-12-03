@@ -10,7 +10,7 @@ export type { FieldError, Problem, SuccessMeta, ListMeta, SuccessEnvelope, ListE
 export { idSchema, utcInstantSchema, invoiceDateSchema, currencySchema, invoiceStatusSchema } from './domain-primitives';
 export {
   accountCodeSchema, accountTypeSchema, journalKindSchema, accountQuerySchema, journalQuerySchema,
-  journalParamsSchema, accountViewSchema, journalSummarySchema, postingViewSchema, journalDetailSchema,
+  journalParamsSchema, accountBalanceSchema, accountViewSchema, journalSummarySchema, postingViewSchema, journalDetailSchema,
   reversalInputSchema, reversalResultSchema, accountListResponseSchema, journalListResponseSchema,
   journalDetailResponseSchema, reversalResponseSchema,
 } from './ledger';

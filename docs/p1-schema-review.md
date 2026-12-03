@@ -327,3 +327,13 @@ deferred balance/reversal tests and actual invalid-COMMIT atomic absence proof.
 Target stopped/retained; no reset or production work. LEDGER-01.3 is VERIFIED;
 next LEDGER-02.1. Successful durable financial commits/concurrency remain later
 operation evidence; runtime financial tables are still read-only.
+
+LEDGER-02.1 verification (2026-12-03): read repositories/Symbol bindings complete;
+all 11 SQL/bootstrap/grant digests identical to approved 01.3 package. Fresh owned
+routine verification passed 269/269 API tests across 20 suites,zero skips, 85.648s,
+exit 0; target stopped/retained. Unit 144/144; contracts 141/141; API/contract type,
+lint and builds, 3 compiled export tests and both Next consumer builds passed.
+Balance-only exact aggregate output correction preserves individual money limits;
+see [decision and qualified evidence](ledger-02.1-verification.md). No new tables,
+SQL,grants,financial writes,dependencies,resets or production changes. Independent
+database and contract reviews passed. Next LEDGER-02.2; P1 remains incomplete.

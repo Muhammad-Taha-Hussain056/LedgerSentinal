@@ -20,8 +20,88 @@ LEDGER-01.1 is now VERIFIED after approved migration execution and a full
 209/209 PostgreSQL-backed API run. LEDGER-01.2 is now VERIFIED after approved
 execution and a full 228/228 PostgreSQL-backed API run. LEDGER-01.3 is now
 VERIFIED after approved execution and a full 251/251 PostgreSQL-backed API run.
+LEDGER-02.1 is now VERIFIED: 269/269 PostgreSQL-backed API tests, 141 shared
+contract tests and API/Next compiled-consumer builds pass. LEDGER-02.2 is next.
 
 ## Current session handoff - 2026-12-03
+
+- **Authority and Git:** User continued in reply to exact LEDGER-01.3 execution
+  request; its scoped migration authority was received and used. All P1 schema
+  design is already approved. Git target remains development. Branch remains
+  `phase/p1-ledger-accounts-journals`, based on merged inbox checkpoint `966ec94`
+  ([PR #3](https://github.com/Muhammad-Taha-Hussain056/LedgerSentinal/pull/3)).
+  Verified storage commits are pushed: accounts/journals `7898cf3`, postings/
+  immutable history `414849a`, deferred completeness/reversal `ef45a79`.
+  Current read-repository changes are the next scoped reviewed checkpoint. No
+  discarded/unrelated edits, force-push or P1 phase PR/merge occurred.
+- **LEDGER-01.3: VERIFIED.** Guarded exact 42-input package applied to owned
+  `ledgersentinel-p1-ledger-013-20261202`; actual full API 18 suites, 251/251 tests,
+  zero skips, 51.355s, exit 0. All 23 new deferred balance/reversal tests passed,
+  including actual invalid-COMMIT and complete fixture-absence proof. Database
+  stopped and retained. Read-only runtime financial grants remain unchanged.
+- **Current task: LEDGER-02.1 - VERIFIED.** Domain read ports/Symbols and
+  AccountsRepository/JournalEntriesRepository are bound/exported by DatabaseModule.
+  Production adapters use REPEATABLE READ, READ ONLY transactions for page/count
+  and detail/relationship/legs. Identical kind filters, bounded safe offsets/counts,
+  deterministic timestamp+UUID sorting, truthful empty/out-of-range pages, null
+  missing detail. Aggregate balances sum all postings before account pagination;
+  exact bigint/string normalization preserves cents and liability sign. Header
+  magnitude remains separate from zero-sum postings; reversals link both ways.
+  UTC SQL formatting retains microseconds under non-UTC sessions. No generic CRUD,
+  new SQL/tables/grants, routes, services, write implementation or UI was added.
+- **Focused contract ruling:** Two individually valid maximum payments exceed the
+  former account-response money cap. Balance-specific accountBalanceSchema now
+  accepts exact canonical aggregate strings; all input/payment/journal/posting
+  magnitude limits remain unchanged. The optional preference question was
+  unanswered during independent work; after reasonable response time the necessary
+  balance-only representation correction was stated and recorded as an assumption,
+  not user approval. Architecture AccountView rule and focused tests were updated.
+  Initial two aggregate cases failed, then passed with the correction. Contract
+  reviewer approved the scope. Its newline concern did not reproduce: unchanged
+  code passed LF/CR/U+2028/U+2029 regression cases; reviewer independently retracted
+  the finding. No unneeded format change was made. Exact decision/evidence is in
+  [ledger-02.1-verification.md](ledger-02.1-verification.md).
+- **Routine SQL verification:** New 57-input runner/manifest
+  `tools/database/{verify-ledger-reads.mjs,ledger-02.1-review.json}` binds new
+  repositories, DI/module, ports, tests and relevant contract sources. All 11 SQL/
+  bootstrap/grant digests were programmatically IDENTICAL to approved 01.3 packet.
+  No new migration authority inferred: routine verification used the same approved
+  SQL and owned synthetic class on fresh project
+  `ledgersentinel-p1-ledger-reads-20261203`, loopback55432/ledgersentinel_test,
+  separate private roles/process-only random passwords. Prior targets unchanged.
+  Runner stopped owned PostgreSQL and retained volume after success. No reset,
+  deletion, production migration, deployment or runtime financial INSERT enabled.
+- **Actual verification (exit 0 unless marked):**
+
+  | Check | Observed result |
+  | --- | --- |
+  | Initial ledger-read-mapping.spec.ts | Missing-module failure before implementation; not a pass |
+  | Initial typecheck | Currency string literal widening; corrected and rechecked |
+  | API typecheck/lint/build | Passed; build includes compiled contracts consumer |
+  | Focused mapping tests | 12/12 pass, including exact large aggregate/strict numeric text/safe metadata |
+  | API unit suite | 12 suites, 144/144 pass, zero skips |
+  | Shared contract full suite | 3 files, 141/141 pass, zero skips |
+  | Contracts typecheck/lint/build/verify:exports | Passed; 3/3 compiled ESM/CommonJS/public/private-boundary checks |
+  | Main Next production + compiled-contract Next consumer builds | Both passed, exit 0 |
+  | Runner syntax and 15 historical/current guards | Passed; earlier stale-fingerprint refusal during test editing was a correct fail-closed refusal, not a pass |
+  | Exact 57-input read runner, reviewed flag and --verify-reviewed-ledger-reads | Full PostgreSQL-backed API: 20 suites,269/269 passed,zero skips, 85.648s,exit 0 |
+
+- **Review and evidence limits:** Database verifier PASSED static SQL/query/
+  transaction/DI/runner review; contract reviewer APPROVED after retraction.
+  Populated repository tests inject owner rollback transactions, using nested
+  savepoints, and prove projection SQL against PostgreSQL. Real Nest runtime-role
+  test proves Symbol bindings and empty/missing reads. No populated runtime
+  cross-connection visibility, concurrent snapshot, successful durable financial
+  commit or BFF/API/browser financial journey is claimed here. Those remain
+  later UOW/operation/vertical-flow checks. P1 remains incomplete.
+- **Exact next action:** LEDGER-02.2 atomic financial unit of work: SERIALIZABLE,
+  at most three whole-transaction retries, original-first lock order, consistent
+  settlement+inbox completion, rollback and typed errors. Read existing financial
+  port/contracts first; no invoice/reconciliation schema until P3. Prepare/review
+  concrete INSERT grants/test-fixture execution scope before any newly required
+  database authority. Preserve current branch and all owned retained resources.
+
+## Historical P1 storage handoff - 2026-12-03
 
 - **Git integration observed:** On the user's instruction to merge/branch before
   next work, verified inbox commit `15df00afe6cfccba95edd26a08c9326df0cd9a9c`
@@ -599,10 +679,15 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. P
 - [x] Separate Gate C execution authority and actual PostgreSQL verification.
 
 ### LEDGER-02.1 — Implement immutable ledger repositories and projections
-- [ ] **Goal / dependency:** LEDGER-01.3, SETUP-03.2.
+- [x] **Goal / dependency:** LEDGER-01.3, SETUP-03.2.
 - **Files:** `apps/api/src/ledger/domain/ledger.port.ts`, `ledger.repository.port.ts`; `database/repositories/accounts.repository.ts`, `journal-entries.repository.ts`; `test/ledger-repositories.int.spec.ts`.
 - **Deliverable:** Symbol-bound ports; paginated account/journal/detail projections; signed net-debit balance; original/reversal relationships; exact string mapping. No generic ledger update/delete methods or ORM types outside infrastructure.
 - **Verification:** `npm --prefix apps/api run test -- --runInBand --runTestsByPath test/ledger-repositories.int.spec.ts` — pagination/order, exact balances, missing-resource and mapping cases pass.
+
+- **Status (2026-12-03): VERIFIED.** Six real-PostgreSQL repository cases passed;
+  full API 20 suites, 269/269; unit 144/144; contracts 141/141; type/lint/API and both
+  Next consumer builds passed. See [verification evidence](ledger-02.1-verification.md)
+  for aggregate-output correction and populated-owner/runtime-empty evidence limits.
 
 ### LEDGER-02.2 — Implement the atomic financial unit of work
 - [ ] **Goal / dependency:** LEDGER-02.1, SETUP-04.
@@ -968,7 +1053,7 @@ is VERIFIED, including actual migrations, constraints/privileges and the final
 157/157 full API run. Owned original/rerun stacks are stopped and retained.
 P1 is not complete and no P1 phase PR/merge is claimed.
 
-**Next action:** LEDGER-02.1 read repositories/projections. LEDGER-01.3 is VERIFIED
-(251/251 full API tests). Keep financial writes behind the later reviewed unit of
-work and preserve the approved phase delivery order.
+**Next action:** LEDGER-02.2 atomic financial unit of work. LEDGER-02.1 is VERIFIED
+(269/269 full API tests;141/141 contracts). Keep new INSERT grants/execution scope
+separate from current read-only authority; preserve phase delivery order.
 Then complete the remaining P1 backend/UI/browser flow in phase order.
