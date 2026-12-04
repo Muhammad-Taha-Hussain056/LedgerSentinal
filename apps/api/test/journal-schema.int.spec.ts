@@ -161,17 +161,17 @@ describe('reviewed account and journal row constraints in owned PostgreSQL', () 
       await rejectsStatement(tx, () => tx.insert(journalEntries).values({ ...row, ...patch }), '22001');
     });
   });
-  it('keeps runtime account/journal access read-only until financial protections are installed', async () => {
+  it('preserves runtime mutation restrictions while permitting reviewed journal inserts', async () => {
     await rollback(harness.runtime, async (tx) => {
       const rights = await tx.execute<{ relation: string; can_read: boolean; can_write: boolean }>(sql`
         SELECT relation, has_table_privilege(current_user, relation, 'SELECT') AS can_read,
-          (has_table_privilege(current_user, relation, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
-           OR has_any_column_privilege(current_user, relation, 'INSERT,UPDATE,REFERENCES')) AS can_write
+          (has_table_privilege(current_user, relation, 'UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+           OR has_any_column_privilege(current_user, relation, 'UPDATE,REFERENCES')) AS can_write
         FROM (VALUES ('public.accounts'), ('public.journal_entries')) AS relations(relation)`);
       expect(rights.rows).toHaveLength(2);
       for (const row of rights.rows) expect(row).toMatchObject({ can_read: true, can_write: false });
       await rejectsStatement(tx, () => tx.insert(accounts).values(bank), '42501');
-      await rejectsStatement(tx, () => tx.insert(journalEntries).values(payment(randomUUID())), '42501');
+      await rejectsStatement(tx, () => tx.insert(journalEntries).values(payment(randomUUID())), '23503');
     });
   });
 });

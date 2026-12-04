@@ -21,9 +21,122 @@ LEDGER-01.1 is now VERIFIED after approved migration execution and a full
 execution and a full 228/228 PostgreSQL-backed API run. LEDGER-01.3 is now
 VERIFIED after approved execution and a full 251/251 PostgreSQL-backed API run.
 LEDGER-02.1 is now VERIFIED: 269/269 PostgreSQL-backed API tests, 141 shared
-contract tests and API/Next compiled-consumer builds pass. LEDGER-02.2 is next.
+contract tests and API/Next compiled-consumer builds pass. LEDGER-02.2 is
+VERIFIED after approved SQL/grants/precision execution:281 baseline tests plus 14
+real runtime UOW tests passed (295 total). LEDGER-03.1 is next.
 
-## Current session handoff - 2026-12-03
+## Current session handoff - 2026-12-04
+
+- **Git and authority:** On `phase/p1-ledger-accounts-journals`, clean pushed HEAD
+  `83723c8` before this task. All new LEDGER-02.2 tracked/untracked work is preserved
+  preserved for the verified checkpoint; no unrelated edits discarded/staged. Target remains development;
+  P1 is incomplete, with no phase PR/merge. User authorized continuing development;
+  the user then continued in reply to the exact package/precision request on
+  December4. Execution authority AND the explicit microsecond mapping decision
+  were received; no production/reset authority is inferred.
+- **Completed task: LEDGER-02.2 - VERIFIED.**
+  `database/repositories/financial-unit-of-work.ts` owns atomic settlement+inbox
+  completion and reversal using SERIALIZABLE read/write transactions. Three TOTAL
+  attempts include named identity recovery as well as 40001/40P01 whole-transaction
+  retries; ambiguous connectivity errors are not automatically replayed. Errors
+  expose typed safe domain codes with no PG diagnostics. HTTP problem mapping is
+  later application/API work; no endpoint or authentication behavior changed.
+- **Boundary:** New LEDGER_UNIT_OF_WORK Symbol provides only implemented P1
+  settlement/reversal methods. Full FINANCIAL_UNIT_OF_WORK remains unbound until
+  M2/M3 capabilities exist; no approveMatch/processAcceptedEvent stubs or future
+  schemas. Internal reversal result adds created for later 201/200 handling without
+  changing public ReversalResult fields. Domain ports contain no ORM handles.
+- **Atomic semantics:** Lock accepted inbox; verify authoritative immutable source/
+  provider/event and every canonical financial field including payer/reference/
+  exact instant. Insert payment and two exact legs plus COMPLETED/attempt/version/
+  timestamps together; identical terminal replay changes no counters. Duplicate
+  settlement under another delivery ID reloads and compares evidence. Reversal
+  locks original journal FIRST, requires PAYMENT, preserves all original evidence,
+  returns same-reason replay or conflicts on changed reason, inserts exact inverse;
+  invoice fields null in P1. General worker due/retry/ignored behavior stays P2.
+- **Narrow lock solution:** PostgreSQL locking SELECT requires UPDATE privilege.
+  Runtime journal UPDATE remains denied. New custom 0006 creates owner-executed
+  `public.lock_journal_for_reversal(uuid)` returning boolean, fixed qualified
+  journal row lock only, SECURITY DEFINER, pg_catalog search path, no DML/dynamic
+  SQL, PUBLIC execution revoked. New reviewed grants permit runtime SELECT+INSERT
+  on journals/postings and EXECUTE only on that helper; account writes/financial
+  UPDATE/DELETE/TRUNCATE/DDL/owner membership remain denied. No new tables.
+- **Approved precision decision (2026-12-04):** Shared ISO input accepts finer fractions than PG
+  microseconds. Prepared canonical mapping permits extra zero digits (same exact
+  instant) but rejects nonzero sub-microsecond precision instead of rounding.
+  User approved this explicit mapping in reply to the concrete execution request.
+  Shared wire validation remains unchanged; the financial operation rejects
+  unrepresentable instants instead of silently rounding. No JS Date truncation.
+- **Concrete package:** [ledger-02.2-migration-review.md](ledger-02.2-migration-review.md),
+  runner `tools/database/verify-financial-unit-of-work.mjs`,68-input manifest,
+  new 0006/metadata and `ledger-02.2-runtime-grants.sql`. Exact new owned target
+  `ledgersentinel-p1-ledger-uow-20261203`, loopback 55432/ledgersentinel_test,
+  separate private roles, random process-only passwords, stop-only/retain-volume
+  cleanup. Verify hashes before startup; refuse existing owned namespace.
+  First run baseline suites excluding only new UOW integration file, then execute
+  that file explicitly. Its reviewed test-only initializer commits two fixed
+  accounts AFTER rollback/empty-store cases; UOW tests retain valid committed
+  synthetic financial evidence. Invalid/failed cases must roll back without
+  disabling triggers or deleting records. No new SQL/service execution this turn.
+- **Actual runtime evidence:** `financial-unit-of-work.int.spec.ts` covers actual
+  runtime Nest binding, durable atomic completion/counters/legs, replay, distinct
+  identical deliveries, conflicts by each mutable business field, caller/source
+  mismatch, concurrent settlement/reversal, original preservation, same/different
+  reasons, reversal-of-reversal, helper owner/search_path/PUBLIC ACL/direct lock
+  denial. Test-only transaction wrappers delegate to real transactions and inject
+  faults after callback writes or force deferred COMMIT failure; no production
+  fault hooks. All 14 cases passed on the final rerun, establishing the actual
+  runtime/concurrency/rollback/privilege evidence listed below.
+- **Observed checks:** Initial financial-transaction.spec.ts failed on missing
+  modules; implemented focused suite passed 12/12. Initial typecheck found strict
+  optional-property/currency widening errors and initial lint found unsafe Jest
+  mocks; corrected, not counted as passing runs. Final API typecheck/lint/build
+  passed. Unit suite: 13 suites,156/156 passed, zero skips, 131.405s,exit 0. Runner
+  syntax and 18 historical/current guards passed without startup; repeat generation
+  reported no schema changes. New migration/grants/UOW checks then passed on
+  the final actual run recorded below.
+- **Reviews:** Database architect plan retained existing schema and identified
+  row-lock privilege conflict. Independent database verifier found no other SQL/
+  transaction blocker; requested direct ingestion contract fingerprint (now 68
+  inputs) and explicit precision decision (now approved). Security
+  reviewer APPROVED static helper/ACL/input/secret surface. Neither ran DB/tests.
+- **Execution history (2026-12-04):** Original approved SQL/grants applied on
+  `ledgersentinel-p1-ledger-uow-20261203`. Tool runtime restarted during tests;
+  gateway/health files took1239.793s/1208.951s. Baseline280/281 passed; existing
+  direct health test hit5s deadline. Exit1,total2490.966s; UOW stage not invoked.
+  Target stopped/retained. First fresh rerun `...uow-20261204-rerun` stopped before
+  Jest; read-only catalog inspection proved zero committed bootstrap roles/tables.
+  It too is stopped/retained; no reset. Exact error of that first setup failure
+  was hidden by the old runner's generic message and is not claimed as proven.
+- **Runner correction:** Fixed stage/validated-code diagnostics expose no SQL or
+  secrets. At most5 read-only SELECT1 readiness probes before BEGIN, retrying only
+  known transient connection/startup errors; no auth/SQL/write replay. Admin
+  connect3s/statement3s/query3.5s deadlines bound those probes. New tests prove
+  safe diagnostics, retry/exhaustion and nonretryable stops. Static DB review
+  approved scope after requesting query deadline (added). All 13 SQL/bootstrap/
+  grant digests and application/assertion sources remained unchanged.
+- **Final actual execution:** Fresh `ledgersentinel-p1-ledger-uow-20261204-rerun2`:
+  baseline 21 suites281/281,zero skips,45.656s,exit0; then UOW 1 suite,14/14,
+  zero skips,10.212s,exit0. Combined 22 suites295 tests; each planned suite ran.
+  Earlier failing health test passed unchanged. Actual runtime atomic completion,
+  replay/identity/microsecond conflicts, concurrent delivery/reversal races,
+  original preservation, lock ACL, real rollback retries/exhaustion and deferred
+  COMMIT failure all passed. Fixed two-account initializer and valid UOW commits
+  are retained. Runner stopped owned PostgreSQL. All three targets retained;
+  no deletion/reset/production/deployment. Original manifests archived under
+  ignored `.superpowers/ledger-02.2-{first-run,rerun1}-review.json`.
+- **Final audit:** All 68 fingerprints, seven-migration journal/snapshot lineage
+  and review links passed; final runner syntax and 21/21 guards passed after
+  readiness/diagnostic coverage was added. Fresh typecheck/lint/build passed.
+  `git diff --check` passed. SQL/grant/precision authority and actual results are
+  recorded above; later packages remain separately gated.
+- **Exact next action:** LEDGER-03.1 PostSettledPayment application use case and
+  shared pure fixed USD mapping. Reuse existing typed errors/capability; no HTTP,
+  future M2/M3 methods or schema changes. Backend architect supplied a read-only
+  bounded plan. Keep new migration/grant authority separate from routine reruns
+  of unchanged approved SQL; preserve the P1 vertical flow and retained targets.
+
+## Historical P1 read-repository handoff - 2026-12-03
 
 - **Authority and Git:** User continued in reply to exact LEDGER-01.3 execution
   request; its scoped migration authority was received and used. All P1 schema
@@ -67,7 +180,7 @@ contract tests and API/Next compiled-consumer builds pass. LEDGER-02.2 is next.
   bootstrap/grant digests were programmatically IDENTICAL to approved 01.3 packet.
   No new migration authority inferred: routine verification used the same approved
   SQL and owned synthetic class on fresh project
-  `ledgersentinel-p1-ledger-reads-20261203`, loopback55432/ledgersentinel_test,
+  `ledgersentinel-p1-ledger-reads-20261203`, loopback 55432/ledgersentinel_test,
   separate private roles/process-only random passwords. Prior targets unchanged.
   Runner stopped owned PostgreSQL and retained volume after success. No reset,
   deletion, production migration, deployment or runtime financial INSERT enabled.
@@ -186,7 +299,7 @@ contract tests and API/Next compiled-consumer builds pass. LEDGER-02.2 is next.
 - **New package:** [ledger-01.2-migration-review.md](ledger-01.2-migration-review.md)
   binds 36 UTF-8 LF SHA-256 inputs, new runner/grants, migrations 0000-0004,
   metadata/schema exports and integration fixtures. Exact fresh owned target
-  `ledgersentinel-p1-ledger-012-20261202`, loopback55432/ledgersentinel_test;
+  `ledgersentinel-p1-ledger-012-20261202`, loopback 55432/ledgersentinel_test;
   distinct private roles/passwords and stop-retain controls unchanged. The
   executed 01.1 packet stays frozen and its guard now refuses later changes.
 - **Actual LEDGER-01.2 execution:** User continued in reply to the concrete
@@ -224,7 +337,7 @@ contract tests and API/Next compiled-consumer builds pass. LEDGER-02.2 is next.
   no concrete blocker; it performed no builds/tests/database operations.
 - **New exact package:** [ledger-01.3-migration-review.md](ledger-01.3-migration-review.md)
   with 42 UTF-8 LF SHA-256 inputs. Fresh owned project
-  `ledgersentinel-p1-ledger-013-20261202`, loopback55432/ledgersentinel_test,
+  `ledgersentinel-p1-ledger-013-20261202`, loopback 55432/ledgersentinel_test,
   existing private migration/runtime roles and process-only random passwords.
   Installs unchanged 0000-0004 plus new 0005, reviewed grants, full API tests,
   then stops only the owned service and retains its volume. The user approved this exact package by continuing in reply to its execution
@@ -455,7 +568,7 @@ The attached task-template request guides the slicing format. Where its examples
 
 **Gate B — Toolchain/environment:** Approve the compatible exact-version matrix and the disposable local environment. The attachment requests PostgreSQL 16 and Redis 7.2; treat those as proposed major/minor container targets, with supported patch/image digests checked before pinning. Preserve Node 24.10.x–24.x and pnpm 10.24.0 unless explicitly revised.
 
-**Gate C — Database:** Review generated SQL, custom invariant migrations, privileges, and the target environment before applying migrations. INGESTION-01 and LEDGER-01.1/01.2/01.3 executions were explicitly approved for their reviewed owned-test packages and are verified; later migration packages still require their own execution authority. No resets, production migration or deployment is authorized.
+**Gate C — Database:** Review generated SQL, custom invariant migrations, privileges, and the target environment before applying migrations. INGESTION-01 and LEDGER-01.1/01.2/01.3/02.2 executions were explicitly approved for their reviewed owned-test packages and are verified; later migration packages still require their own execution authority. No resets, production migration or deployment is authorized.
 
 **Gate D — Feature completion:** Complete the feature's tests, typecheck/build, lint, and bounded diff review before advancing. Schema/contract changes have one owner each. Use specialist review at the schema and final integration gates rather than for each small task.
 
@@ -690,10 +803,19 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. P
   for aggregate-output correction and populated-owner/runtime-empty evidence limits.
 
 ### LEDGER-02.2 — Implement the atomic financial unit of work
-- [ ] **Goal / dependency:** LEDGER-02.1, SETUP-04.
+- [x] **Goal / dependency:** LEDGER-02.1, SETUP-04.
 - **Files:** `apps/api/src/database/repositories/financial-unit-of-work.ts`, `database.module.ts`; `test/financial-unit-of-work.int.spec.ts`.
 - **Deliverable:** SERIALIZABLE writes and whole-transaction retry maximum three; lock-order contract; rollback; typed exception mapping; post-settlement and reversal result shapes. Include consistent accepted-event completion with a controlled fixture settlement in the same financial transaction, so P1 fixtures do not need M2's future producer/queue. General worker due/retry/version coordination remains M2 work. Reserve a semantic reconciliation-coordination operation for M3, with no imported reconciliation schema until it exists.
 - **Verification:** `npm --prefix apps/api run test -- --runInBand --runTestsByPath test/financial-unit-of-work.int.spec.ts` — injected retryable failure retries whole unit, exhaustion maps safely, partial entries never survive.
+
+- **Status (2026-12-04): VERIFIED.** SQL/grants and explicit precision mapping
+  approved; final unchanged-SQL rerun passed 281 baseline plus 14 real UOW cases
+  (295 total across 22 suites),zero skips,exit0. Earlier failed runs retained as
+  history in [execution review](ledger-02.2-migration-review.md); all owned targets
+  stopped/retained. Actual durable commits, races and rollback/COMMIT checks passed.
+- [x] Atomic implementation/capability, tests, reviewed package and offline checks.
+- [x] Approve new execution package and explicit timestamp precision mapping.
+- [x] Observe passing baseline plus real runtime UOW PostgreSQL verification.
 
 ### LEDGER-03.1 — Implement PostSettledPayment
 - [ ] **Goal / dependency:** LEDGER-02.2.
@@ -1053,7 +1175,7 @@ is VERIFIED, including actual migrations, constraints/privileges and the final
 157/157 full API run. Owned original/rerun stacks are stopped and retained.
 P1 is not complete and no P1 phase PR/merge is claimed.
 
-**Next action:** LEDGER-02.2 atomic financial unit of work. LEDGER-02.1 is VERIFIED
-(269/269 full API tests;141/141 contracts). Keep new INSERT grants/execution scope
-separate from current read-only authority; preserve phase delivery order.
+**Next action:** LEDGER-03.1 application settlement use case and fixed exact-USD
+mapping. LEDGER-02.2 is VERIFIED (281 baseline plus 14 UOW tests); preserve approved
+precision, transaction and privilege behavior. P1 remains incomplete.
 Then complete the remaining P1 backend/UI/browser flow in phase order.

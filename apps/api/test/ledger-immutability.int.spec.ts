@@ -84,8 +84,8 @@ describe('reviewed posting constraints and immutable history in owned PostgreSQL
       const rights = await tx.execute<{ relation: string; can_read: boolean; can_write: boolean; owner_member: boolean;
         privileged: boolean; has_memberships: boolean; database_create: boolean; database_temp: boolean; schema_create: boolean }>(sql`
         SELECT relation, has_table_privilege(current_user, relation, 'SELECT') AS can_read,
-          (has_table_privilege(current_user, relation, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
-           OR has_any_column_privilege(current_user, relation, 'INSERT,UPDATE,REFERENCES')) AS can_write,
+          (has_table_privilege(current_user, relation, 'UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+           OR has_any_column_privilege(current_user, relation, 'UPDATE,REFERENCES')) AS can_write,
           pg_has_role(current_user, c.relowner, 'MEMBER') AS owner_member,
           (r.rolsuper OR r.rolcreaterole OR r.rolcreatedb OR r.rolreplication OR r.rolbypassrls OR r.rolinherit) AS privileged,
           EXISTS (SELECT 1 FROM pg_auth_members m WHERE m.member = r.oid) AS has_memberships,
@@ -100,7 +100,7 @@ describe('reviewed posting constraints and immutable history in owned PostgreSQL
       await rejectsStatement(tx, () => tx.insert(accounts).values({ code: 'BANK_USD', name: 'Forbidden', type: 'ASSET' }), '42501');
       await rejectsStatement(tx, () => tx.update(accounts).set({ name: 'Forbidden' }), '42501');
       await rejectsStatement(tx, () => tx.delete(accounts), '42501');
-      await rejectsStatement(tx, () => tx.insert(postings).values({ journalEntryId: randomUUID(), accountId: randomUUID(), amount: '0.01' }), '42501');
+      await rejectsStatement(tx, () => tx.insert(postings).values({ journalEntryId: randomUUID(), accountId: randomUUID(), amount: '0.01' }), '23503');
       await rejectsStatement(tx, () => tx.update(postings).set({ amount: '0.01' }), '42501');
       await rejectsStatement(tx, () => tx.delete(postings), '42501');
       await rejectsStatement(tx, () => tx.update(journalEntries).set({ amount: '0.01' }), '42501');

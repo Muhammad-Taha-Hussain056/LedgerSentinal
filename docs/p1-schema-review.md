@@ -337,3 +337,28 @@ Balance-only exact aggregate output correction preserves individual money limits
 see [decision and qualified evidence](ledger-02.1-verification.md). No new tables,
 SQL,grants,financial writes,dependencies,resets or production changes. Independent
 database and contract reviews passed. Next LEDGER-02.2; P1 remains incomplete.
+
+LEDGER-02.2 offline follow-up (2026-12-03): atomic settlement/reversal capability
+implemented, full M2/M3 token unbound. Typecheck/lint/build and 156 unit tests pass;
+new runtime UOW tests unexecuted. A narrow owner lock helper avoids granting journal
+UPDATE for SELECT FOR UPDATE. New 0006/INSERT/EXECUTE grants, retained valid test
+fixture scope and explicit proposed rejection of nonzero sub-microsecond input
+precision require approval in the [68-input execution package](ledger-02.2-migration-review.md).
+Shared wire validation remains unchanged; precision proposal is not approved yet.
+Security review passed; DB review requested the ingestion contract fingerprint
+(added) and explicit precision resolution (pending). No new SQL/service/privilege
+execution, new dependencies, reset or production work. P1 remains incomplete.
+
+Precision/execution decision approved2026-12-04 in reply to the concrete02.2
+request: financial settlement pads representable microseconds, permits extra zero
+fractional digits, and rejects nonzero finer precision without rounding. Shared
+wire validation remains unchanged; future acceptance/processing must preserve the
+explicit financial representability distinction. No JS Date truncation.
+
+LEDGER-02.2 final verification:281 baseline plus14 actual runtime UOW tests passed
+(295 total,22 suites),zero skips,exit0 on fresh retained rerun2. Original and first
+rerun failures/diagnostic correction are recorded honestly in the execution review.
+All13 SQL/bootstrap/grant digests and financial assertions stayed unchanged;
+new bounded read-only readiness/safe diagnostics have6 passing guard tests.
+Durable runtime writes/races/rollback/COMMIT and lock-helper ACL now have actual
+engine evidence. All owned services stopped; volumes/valid records retained.

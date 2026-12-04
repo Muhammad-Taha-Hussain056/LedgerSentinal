@@ -43,6 +43,13 @@
       "when": 1796193421830,
       "tag": "0005_ledger_balance_and_reversal",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796281341534,
+      "tag": "0006_ledger_original_row_lock",
+      "breakpoints": true
     }
   ]
 }

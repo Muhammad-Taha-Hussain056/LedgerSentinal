@@ -32,3 +32,10 @@ export interface FinancialUnitOfWork {
   /** Owns inbox outcome and financial writes together, including idempotent recovery. */
   processAcceptedEvent(input: ProcessAcceptedEventInput): Promise<EventOutcome>;
 }
+
+/** P1 capability only. The full M2/M3 token remains unbound until implemented. */
+export const LEDGER_UNIT_OF_WORK = Symbol('LEDGER_UNIT_OF_WORK');
+export interface LedgerReversalResult extends ReversalResult { readonly created: boolean }
+export type LedgerUnitOfWork = Pick<FinancialUnitOfWork, 'postSettledPayment'> & {
+  reversePayment(input: ReversePaymentInput): Promise<LedgerReversalResult>;
+};

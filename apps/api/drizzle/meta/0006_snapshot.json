@@ -1,0 +1,815 @@
+{
+  "id": "614216fd-8588-400f-85cc-b22c906b5ceb",
+  "prevId": "6c620b9a-473d-45ea-8743-ae2c19199ef3",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.accounts": {
+      "name": "accounts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "account_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "varchar(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'USD'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "accounts_code_unique": {
+          "name": "accounts_code_unique",
+          "columns": [
+            {
+              "expression": "code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "accounts_created_idx": {
+          "name": "accounts_created_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "accounts_code_type_check": {
+          "name": "accounts_code_type_check",
+          "value": "(\"accounts\".\"code\" = 'BANK_USD' AND \"accounts\".\"type\" = 'ASSET') OR (\"accounts\".\"code\" = 'UNAPPLIED_RECEIPTS_USD' AND \"accounts\".\"type\" = 'LIABILITY')"
+        },
+        "accounts_name_check": {
+          "name": "accounts_name_check",
+          "value": "\"accounts\".\"name\" <> '' AND \"accounts\".\"name\" !~ '^[[:space:]]|[[:space:]]$'"
+        },
+        "accounts_currency_check": {
+          "name": "accounts_currency_check",
+          "value": "\"accounts\".\"currency\" = 'USD'"
+        },
+        "accounts_created_finite_check": {
+          "name": "accounts_created_finite_check",
+          "value": "isfinite(\"accounts\".\"created_at\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.journal_entries": {
+      "name": "journal_entries",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "kind": {
+          "name": "kind",
+          "type": "journal_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_event_id": {
+          "name": "source_event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "external_payment_id": {
+          "name": "external_payment_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reversal_of_id": {
+          "name": "reversal_of_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "varchar(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'USD'"
+        },
+        "payment_reference": {
+          "name": "payment_reference",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payer_name": {
+          "name": "payer_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "settled_at": {
+          "name": "settled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reversal_reason": {
+          "name": "reversal_reason",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "actor_id": {
+          "name": "actor_id",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "journal_entries_source_event_unique": {
+          "name": "journal_entries_source_event_unique",
+          "columns": [
+            {
+              "expression": "source_event_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"journal_entries\".\"source_event_id\" IS NOT NULL",
+          "concurrently": false
+        },
+        "journal_entries_external_payment_unique": {
+          "name": "journal_entries_external_payment_unique",
+          "columns": [
+            {
+              "expression": "external_payment_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"journal_entries\".\"kind\" = 'PAYMENT' AND \"journal_entries\".\"external_payment_id\" IS NOT NULL",
+          "concurrently": false
+        },
+        "journal_entries_reversal_of_unique": {
+          "name": "journal_entries_reversal_of_unique",
+          "columns": [
+            {
+              "expression": "reversal_of_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"journal_entries\".\"reversal_of_id\" IS NOT NULL",
+          "concurrently": false
+        },
+        "journal_entries_created_idx": {
+          "name": "journal_entries_created_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "journal_entries_kind_created_idx": {
+          "name": "journal_entries_kind_created_idx",
+          "columns": [
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "journal_entries_candidates_idx": {
+          "name": "journal_entries_candidates_idx",
+          "columns": [
+            {
+              "expression": "currency",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "amount",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "settled_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "journal_entries_source_event_id_webhook_events_id_fk": {
+          "name": "journal_entries_source_event_id_webhook_events_id_fk",
+          "tableFrom": "journal_entries",
+          "columnsFrom": [
+            "source_event_id"
+          ],
+          "tableTo": "webhook_events",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        },
+        "journal_entries_reversal_of_id_journal_entries_id_fk": {
+          "name": "journal_entries_reversal_of_id_journal_entries_id_fk",
+          "tableFrom": "journal_entries",
+          "columnsFrom": [
+            "reversal_of_id"
+          ],
+          "tableTo": "journal_entries",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "journal_entries_kind_fields_check": {
+          "name": "journal_entries_kind_fields_check",
+          "value": "(\"journal_entries\".\"kind\" = 'PAYMENT' AND \"journal_entries\".\"source_event_id\" IS NOT NULL AND \"journal_entries\".\"external_payment_id\" IS NOT NULL AND \"journal_entries\".\"reversal_of_id\" IS NULL AND \"journal_entries\".\"reversal_reason\" IS NULL) OR (\"journal_entries\".\"kind\" = 'REVERSAL' AND \"journal_entries\".\"source_event_id\" IS NULL AND \"journal_entries\".\"external_payment_id\" IS NULL AND \"journal_entries\".\"reversal_of_id\" IS NOT NULL AND \"journal_entries\".\"reversal_reason\" IS NOT NULL)"
+        },
+        "journal_entries_non_self_reversal_check": {
+          "name": "journal_entries_non_self_reversal_check",
+          "value": "\"journal_entries\".\"reversal_of_id\" IS NULL OR \"journal_entries\".\"reversal_of_id\" <> \"journal_entries\".\"id\""
+        },
+        "journal_entries_amount_check": {
+          "name": "journal_entries_amount_check",
+          "value": "\"journal_entries\".\"amount\"::text NOT IN ('NaN', 'Infinity', '-Infinity') AND \"journal_entries\".\"amount\" > 0 AND \"journal_entries\".\"amount\" <= 9999999999999999.99 AND scale(\"journal_entries\".\"amount\") <= 2"
+        },
+        "journal_entries_currency_check": {
+          "name": "journal_entries_currency_check",
+          "value": "\"journal_entries\".\"currency\" = 'USD'"
+        },
+        "journal_entries_external_payment_check": {
+          "name": "journal_entries_external_payment_check",
+          "value": "\"journal_entries\".\"external_payment_id\" IS NULL OR (\"journal_entries\".\"external_payment_id\" <> '' AND \"journal_entries\".\"external_payment_id\" !~ '^[[:space:]]|[[:space:]]$')"
+        },
+        "journal_entries_reference_check": {
+          "name": "journal_entries_reference_check",
+          "value": "\"journal_entries\".\"payment_reference\" IS NULL OR (\"journal_entries\".\"payment_reference\" <> '' AND \"journal_entries\".\"payment_reference\" !~ '^[[:space:]]|[[:space:]]$')"
+        },
+        "journal_entries_payer_check": {
+          "name": "journal_entries_payer_check",
+          "value": "\"journal_entries\".\"payer_name\" IS NULL OR (\"journal_entries\".\"payer_name\" <> '' AND \"journal_entries\".\"payer_name\" !~ '^[[:space:]]|[[:space:]]$')"
+        },
+        "journal_entries_reason_check": {
+          "name": "journal_entries_reason_check",
+          "value": "\"journal_entries\".\"reversal_reason\" IS NULL OR (\"journal_entries\".\"reversal_reason\" <> '' AND \"journal_entries\".\"reversal_reason\" !~ '^[[:space:]]|[[:space:]]$')"
+        },
+        "journal_entries_actor_check": {
+          "name": "journal_entries_actor_check",
+          "value": "\"journal_entries\".\"actor_id\" IN ('simulator', 'demo-operator')"
+        },
+        "journal_entries_finite_timestamps_check": {
+          "name": "journal_entries_finite_timestamps_check",
+          "value": "isfinite(\"journal_entries\".\"settled_at\") AND isfinite(\"journal_entries\".\"created_at\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.postings": {
+      "name": "postings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "journal_entry_id": {
+          "name": "journal_entry_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount": {
+          "name": "amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "postings_journal_account_unique": {
+          "name": "postings_journal_account_unique",
+          "columns": [
+            {
+              "expression": "journal_entry_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "postings_account_created_idx": {
+          "name": "postings_account_created_idx",
+          "columns": [
+            {
+              "expression": "account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "postings_created_idx": {
+          "name": "postings_created_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "postings_journal_entry_id_journal_entries_id_fk": {
+          "name": "postings_journal_entry_id_journal_entries_id_fk",
+          "tableFrom": "postings",
+          "columnsFrom": [
+            "journal_entry_id"
+          ],
+          "tableTo": "journal_entries",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        },
+        "postings_account_id_accounts_id_fk": {
+          "name": "postings_account_id_accounts_id_fk",
+          "tableFrom": "postings",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "tableTo": "accounts",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "postings_amount_check": {
+          "name": "postings_amount_check",
+          "value": "\"postings\".\"amount\"::text NOT IN ('NaN', 'Infinity', '-Infinity') AND \"postings\".\"amount\" <> 0 AND abs(\"postings\".\"amount\") <= 9999999999999999.99 AND scale(\"postings\".\"amount\") <= 2"
+        },
+        "postings_created_finite_check": {
+          "name": "postings_created_finite_check",
+          "value": "isfinite(\"postings\".\"created_at\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.webhook_events": {
+      "name": "webhook_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "provider": {
+          "name": "provider",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_event_id": {
+          "name": "provider_event_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_type": {
+          "name": "event_type",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload_hash": {
+          "name": "payload_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "ingestion_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'PENDING'"
+        },
+        "attempt_count": {
+          "name": "attempt_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "processing_version": {
+          "name": "processing_version",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "0"
+        },
+        "next_attempt_at": {
+          "name": "next_attempt_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "last_error_code": {
+          "name": "last_error_code",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "processed_at": {
+          "name": "processed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "webhook_events_provider_event_unique": {
+          "name": "webhook_events_provider_event_unique",
+          "columns": [
+            {
+              "expression": "provider",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "provider_event_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "webhook_events_due_idx": {
+          "name": "webhook_events_due_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "next_attempt_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "webhook_events_created_idx": {
+          "name": "webhook_events_created_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "webhook_events_provider_check": {
+          "name": "webhook_events_provider_check",
+          "value": "\"webhook_events\".\"provider\" = 'simulator'"
+        },
+        "webhook_events_event_id_check": {
+          "name": "webhook_events_event_id_check",
+          "value": "\"webhook_events\".\"provider_event_id\" <> '' AND \"webhook_events\".\"provider_event_id\" !~ '^[[:space:]]|[[:space:]]$'"
+        },
+        "webhook_events_event_type_check": {
+          "name": "webhook_events_event_type_check",
+          "value": "\"webhook_events\".\"event_type\" <> '' AND \"webhook_events\".\"event_type\" !~ '^[[:space:]]|[[:space:]]$'"
+        },
+        "webhook_events_payload_object_check": {
+          "name": "webhook_events_payload_object_check",
+          "value": "jsonb_typeof(\"webhook_events\".\"payload\") = 'object'"
+        },
+        "webhook_events_payload_hash_check": {
+          "name": "webhook_events_payload_hash_check",
+          "value": "\"webhook_events\".\"payload_hash\" ~ '^[0-9a-f]{64}$'"
+        },
+        "webhook_events_attempt_count_check": {
+          "name": "webhook_events_attempt_count_check",
+          "value": "\"webhook_events\".\"attempt_count\" >= 0"
+        },
+        "webhook_events_processing_version_check": {
+          "name": "webhook_events_processing_version_check",
+          "value": "\"webhook_events\".\"processing_version\" >= 0"
+        },
+        "webhook_events_error_code_check": {
+          "name": "webhook_events_error_code_check",
+          "value": "\"webhook_events\".\"last_error_code\" IS NULL OR (\"webhook_events\".\"last_error_code\" <> '' AND \"webhook_events\".\"last_error_code\" !~ '^[[:space:]]|[[:space:]]$')"
+        },
+        "webhook_events_finite_timestamps_check": {
+          "name": "webhook_events_finite_timestamps_check",
+          "value": "isfinite(\"webhook_events\".\"next_attempt_at\") AND isfinite(\"webhook_events\".\"created_at\") AND isfinite(\"webhook_events\".\"updated_at\") AND (\"webhook_events\".\"processed_at\" IS NULL OR isfinite(\"webhook_events\".\"processed_at\"))"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.account_type": {
+      "name": "account_type",
+      "schema": "public",
+      "values": [
+        "ASSET",
+        "LIABILITY"
+      ]
+    },
+    "public.journal_kind": {
+      "name": "journal_kind",
+      "schema": "public",
+      "values": [
+        "PAYMENT",
+        "REVERSAL"
+      ]
+    },
+    "public.ingestion_status": {
+      "name": "ingestion_status",
+      "schema": "public",
+      "values": [
+        "PENDING",
+        "COMPLETED",
+        "IGNORED",
+        "FAILED"
+      ]
+    }
+  },
+  "schemas": {},
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

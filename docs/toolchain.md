@@ -456,3 +456,23 @@ Balance-only exact aggregate output correction preserves individual money limits
 see [decision and qualified evidence](ledger-02.1-verification.md). No new tables,
 SQL,grants,financial writes,dependencies,resets or production changes. Independent
 database and contract reviews passed. Next LEDGER-02.2; P1 remains incomplete.
+
+LEDGER-02.2 offline follow-up (2026-12-03): atomic settlement/reversal capability
+implemented, full M2/M3 token unbound. Typecheck/lint/build and 156 unit tests pass;
+new runtime UOW tests unexecuted. A narrow owner lock helper avoids granting journal
+UPDATE for SELECT FOR UPDATE. New 0006/INSERT/EXECUTE grants, retained valid test
+fixture scope and explicit proposed rejection of nonzero sub-microsecond input
+precision require approval in the [68-input execution package](ledger-02.2-migration-review.md).
+Shared wire validation remains unchanged; precision proposal is not approved yet.
+Security review passed; DB review requested the ingestion contract fingerprint
+(added) and explicit precision resolution (pending). No new SQL/service/privilege
+execution, new dependencies, reset or production work. P1 remains incomplete.
+
+LEDGER-02.2 execution2026-12-04: exact package and precision mapping approved.
+Final same-SQL run passed281/281 baseline plus14/14 runtime UOW tests,22 suites,
+zero skips,exit0. Original host-interrupted health timeout and subsequent setup
+failure are not passes; all stopped targets retained. Runner-only correction adds
+safe stage/code diagnostics and bounded read-only readiness,6 guard tests pass.
+No application/assertion/SQL/grant changes for these reruns; all13SQL digests equal.
+No new dependencies, reset, deletion or production changes. Details in migration
+review and current handoff. Next LEDGER-03.1; P1 remains incomplete.
