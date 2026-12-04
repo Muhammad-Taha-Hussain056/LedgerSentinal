@@ -23,16 +23,89 @@ VERIFIED after approved execution and a full 251/251 PostgreSQL-backed API run.
 LEDGER-02.1 is now VERIFIED: 269/269 PostgreSQL-backed API tests, 141 shared
 contract tests and API/Next compiled-consumer builds pass. LEDGER-02.2 is
 VERIFIED after approved SQL/grants/precision execution:281 baseline tests plus 14
-real runtime UOW tests passed (295 total). LEDGER-03.1 is next.
+real runtime UOW tests passed (295 total). LEDGER-03.1 is also VERIFIED:
+307 baseline plus 15 runtime tests passed (322 total). LEDGER-03.2 is next.
 
 ## Current session handoff - 2026-12-04
+
+- **Git and preservation:** On `phase/p1-ledger-accounts-journals`, target
+  development. Verified UOW checkpoint `8c3fd65` was committed/pushed after all
+  checks. New 03.1 changes form the next reviewed verified checkpoint. No unrelated
+  tracked/untracked changes discarded or blindly staged. P1 remains incomplete;
+  no phase PR/merge or P2 start.
+- **LEDGER-02.2 VERIFIED:** User explicitly continued in reply to new lock SQL/
+  INSERT-grant and precision request on December 4. Approved financial mapping
+  rejects nonzero sub-microsecond precision rather than rounding; shared wire
+  validation unchanged. Final actual 281 baseline+14 UOW tests passed (295 total,
+  22 suites),zero skips,exit0. Durable commits, concurrent settlement/reversal,
+  replay, ACL and actual rollback/COMMIT evidence passed. Earlier host-interrupted
+  health timeout and setup failure remain honest failed history in the reviewed
+  document below. All three owned UOW targets stopped/retained; no reset/delete.
+- **Current task: LEDGER-03.1 - VERIFIED.** New injectable PostSettledPayment
+  application use case validates strict source UUID+settled command, canonical
+  evidence and positive exact USD, then delegates exactly once to the P1 atomic
+  capability. Preserves created/existing result identity and typed failures; no
+  application retry or precommit success events. Arbitrary posting arrays rejected.
+- **Shared pure policy:** New domain/money.ts supplies fixed named bank debit/
+  unapplied-receipts credit using shared bigint cents. UOW consumes the SAME helper
+  instead of duplicated arithmetic. Existing canonical settlement function moved
+  unchanged to domain/settlement.ts except its relative error import; infrastructure
+  compatibility exports preserve callers. No change to source/duplicate comparison,
+  transactions, reversal logic, SQL/grants or approved precision. Reuses existing
+  LedgerOperationError rather than adding duplicate exception boilerplate.
+  No production module wiring yet (LEDGER-04.3), HTTP/auth/UI/queue/M2/M3 changes.
+- **Actual checks (all final exit0):**
+
+  | Check | Observed result |
+  | --- | --- |
+  | Initial post-settled-payment.spec.ts | Missing domain/money module failure before implementation; not a pass |
+  | Focused application tests | 26/26 pass: exact 0.10/0.20/max, normalization, invalid amount/currency/identity/shape/precision, replay and typed errors; real Nest test DI with mocked port |
+  | API typecheck/lint/build | Passed; final integration edit type/lint passed; build includes compiled contracts consumer |
+  | Runner syntax/historical+current guard tests | 27/27 pass; new 73-input manifest checked |
+  | Final PostgreSQL baseline | 22 suites,307/307 passed,zero skips,28.25s,exit0 |
+  | Final runtime UOW/application stage | 1 suite,15/15 passed,zero skips,5.533s,exit0 |
+
+  Combined 23 suites322 tests; each planned suite executed. New real-runtime
+  application case uses Test module provider + actual capability, commits 0.20,
+  replays unchanged, and verifies COMPLETED counters/exact opposite legs.
+- **Verification package:** [ledger-03.1-verification.md](ledger-03.1-verification.md),
+  runner `verify-post-settled-payment.mjs`,73-input UTF-8 LF SHA-256 manifest.
+  All 13 SQL/bootstrap/grant hashes were IDENTICAL to approved 02.2. Fresh owned
+  project `ledgersentinel-p1-settlement-usecase-20261204`, loopback55432/test DB,
+  separate private roles/process-only random passwords, bounded read-only readiness,
+  fixed safe diagnostics and staged baseline/UOW suite. Final owned PostgreSQL
+  stopped; valid committed test records and volume/network retained.
+- **Resolved network blocker:** Initial start failed before PG/SQL/Jest because
+  Docker default subnet pools were fully allocated. Read-only Docker subnet/host
+  route inspection found non-overlapping 10.250.0.0/28. Fingerprinted task-only
+  `tools/database/ledger-03.1-network.json` changes ONLY project default bridge
+  IPAM; base Compose/services unchanged. Merged config verified 127.0.0.1:55432 and
+  empty target resources before retry. No pruning, daemon settings, external
+  network or deletion of prior resources. Static DB review passed extraction and
+  isolated network scope; reviewer performed no DB/tests. One broad inventory
+  approval review timed out; narrower read-only commands succeeded. No unresolved
+  auto-review blocker or bypass. Future fresh stacks need a reviewed non-overlapping
+  subnet while retained networks occupy default pools; do not prune automatically.
+- **Final audit:** All 73 fingerprints, 13 unchanged SQL/grant hashes, local review
+  links and exact moved normalizer text checked. `git diff --check` passed.
+- **Scope limits:** No new migration/grants, production/reset/deployment, public
+  financial endpoint or BFF/API/browser journey. No new schema approval requested;
+  this was same approved SQL/fixture-class routine regression. No live invoice
+  coordination. P1 vertical delivery remains incomplete.
+- **Exact next action:** LEDGER-03.2 ReversePayment application use case using
+  existing typed errors, trusted actor input and LedgerUnitOfWork capability.
+  Preserve exact full reversal, same-reason replay/different-reason conflict and
+  original-first locking in UOW; no P3 invoice schema. Then read use cases/API/UI
+  and browser journey within P1 before starting P2. Preserve all retained targets.
+
+## Historical P1 UOW handoff - 2026-12-04
 
 - **Git and authority:** On `phase/p1-ledger-accounts-journals`, clean pushed HEAD
   `83723c8` before this task. All new LEDGER-02.2 tracked/untracked work is preserved
   preserved for the verified checkpoint; no unrelated edits discarded/staged. Target remains development;
   P1 is incomplete, with no phase PR/merge. User authorized continuing development;
   the user then continued in reply to the exact package/precision request on
-  December4. Execution authority AND the explicit microsecond mapping decision
+  December 4. Execution authority AND the explicit microsecond mapping decision
   were received; no production/reset authority is inferred.
 - **Completed task: LEDGER-02.2 - VERIFIED.**
   `database/repositories/financial-unit-of-work.ts` owns atomic settlement+inbox
@@ -818,10 +891,17 @@ The inbox prerequisite does not move M2's security/queue behavior ahead of M1. P
 - [x] Observe passing baseline plus real runtime UOW PostgreSQL verification.
 
 ### LEDGER-03.1 — Implement PostSettledPayment
-- [ ] **Goal / dependency:** LEDGER-02.2.
+- [x] **Goal / dependency:** LEDGER-02.2.
 - **Files:** `apps/api/src/ledger/domain/money.ts`, `exceptions.ts`; `application/post-settled-payment.ts`; `application/post-settled-payment.spec.ts`.
 - **Deliverable:** Trusted settled-event input, strict exact-cent validation, fixed bank debit/unapplied-receipts credit mapping, idempotent existing-result projection. Accept no arbitrary posting arrays from an HTTP client.
 - **Verification:** `npm --prefix apps/api run test -- --runInBand --runTestsByPath src/ledger/application/post-settled-payment.spec.ts` — exact 0.10/0.20, bad precision/currency/sign, and existing-settlement cases pass.
+
+- **Status (2026-12-04): VERIFIED.** New use case and shared pure mapping;
+  existing typed failures reused. Focused 26 tests/type/lint/build passed. Actual
+  PostgreSQL307 baseline plus 15 runtime cases (322 total),zero skips,exit0;
+  includes real application DI/commit/replay. Same SQL/grants; isolated test-network
+  allocation correction preserved existing resources. See
+  [qualified evidence](ledger-03.1-verification.md). No public endpoint/module yet.
 
 ### LEDGER-03.2 — Implement ReversePayment
 - [ ] **Goal / dependency:** LEDGER-03.1.
@@ -1175,7 +1255,7 @@ is VERIFIED, including actual migrations, constraints/privileges and the final
 157/157 full API run. Owned original/rerun stacks are stopped and retained.
 P1 is not complete and no P1 phase PR/merge is claimed.
 
-**Next action:** LEDGER-03.1 application settlement use case and fixed exact-USD
-mapping. LEDGER-02.2 is VERIFIED (281 baseline plus 14 UOW tests); preserve approved
-precision, transaction and privilege behavior. P1 remains incomplete.
+**Next action:** LEDGER-03.2 ReversePayment application use case. LEDGER-03.1 is
+VERIFIED (307 baseline plus 15 runtime tests). Preserve approved financial/precision
+behavior, retained resources and the P1 API/UI/browser delivery order.
 Then complete the remaining P1 backend/UI/browser flow in phase order.

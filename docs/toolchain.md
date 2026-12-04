@@ -473,6 +473,18 @@ Final same-SQL run passed281/281 baseline plus14/14 runtime UOW tests,22 suites,
 zero skips,exit0. Original host-interrupted health timeout and subsequent setup
 failure are not passes; all stopped targets retained. Runner-only correction adds
 safe stage/code diagnostics and bounded read-only readiness,6 guard tests pass.
-No application/assertion/SQL/grant changes for these reruns; all13SQL digests equal.
+No application/assertion/SQL/grant changes for these reruns; all 13SQL digests equal.
 No new dependencies, reset, deletion or production changes. Details in migration
 review and current handoff. Next LEDGER-03.1; P1 remains incomplete.
+
+LEDGER-03.1 verified 2026-12-04: trusted application settlement use case and pure
+fixed USD mapping; canonical normalizer extracted unchanged, infrastructure
+compatibility export retained. Focused 26/type/lint/API build passed; PostgreSQL
+307/307 baseline plus 15/15 runtime cases passed (322 total,23 suites),zero skips,
+exit0; includes actual application DI/commit/replay. All 27 guard tests passed.
+Same 13 SQL/bootstrap/grant hashes. Docker default subnet exhaustion resolved
+using fingerprinted isolated project-only /28 override after read-only allocation
+checks; base Compose/loopback port unchanged, no prior resources deleted or reset.
+Final owned target stopped; valid records/volume/network retained. Details in
+[verification record](ledger-03.1-verification.md). No new dependencies, grants,
+SQL, public endpoint, UI, production work or P1 completion. Next LEDGER-03.2.

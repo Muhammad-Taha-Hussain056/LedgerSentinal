@@ -358,7 +358,19 @@ explicit financial representability distinction. No JS Date truncation.
 LEDGER-02.2 final verification:281 baseline plus14 actual runtime UOW tests passed
 (295 total,22 suites),zero skips,exit0 on fresh retained rerun2. Original and first
 rerun failures/diagnostic correction are recorded honestly in the execution review.
-All13 SQL/bootstrap/grant digests and financial assertions stayed unchanged;
+All 13 SQL/bootstrap/grant digests and financial assertions stayed unchanged;
 new bounded read-only readiness/safe diagnostics have6 passing guard tests.
 Durable runtime writes/races/rollback/COMMIT and lock-helper ACL now have actual
 engine evidence. All owned services stopped; volumes/valid records retained.
+
+LEDGER-03.1 verified 2026-12-04: trusted application settlement use case and pure
+fixed USD mapping; canonical normalizer extracted unchanged, infrastructure
+compatibility export retained. Focused 26/type/lint/API build passed; PostgreSQL
+307/307 baseline plus 15/15 runtime cases passed (322 total,23 suites),zero skips,
+exit0; includes actual application DI/commit/replay. All 27 guard tests passed.
+Same 13 SQL/bootstrap/grant hashes. Docker default subnet exhaustion resolved
+using fingerprinted isolated project-only /28 override after read-only allocation
+checks; base Compose/loopback port unchanged, no prior resources deleted or reset.
+Final owned target stopped; valid records/volume/network retained. Details in
+[verification record](ledger-03.1-verification.md). No new dependencies, grants,
+SQL, public endpoint, UI, production work or P1 completion. Next LEDGER-03.2.

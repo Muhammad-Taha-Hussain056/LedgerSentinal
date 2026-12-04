@@ -12,6 +12,7 @@ import { requireTestDatabaseUrl } from '../src/database/database-configuration';
 import { DatabaseModule } from '../src/database/database.module';
 import { FINANCIAL_UNIT_OF_WORK, LEDGER_UNIT_OF_WORK } from '../src/database/financial-unit-of-work.port';
 import type { LedgerUnitOfWork } from '../src/database/financial-unit-of-work.port';
+import { PostSettledPayment } from '../src/ledger/application/post-settled-payment';
 import { FinancialUnitOfWorkRepository } from '../src/database/repositories/financial-unit-of-work';
 import { accounts, journalEntries, postings, webhookEvents } from '../src/database/schema';
 import { createInboxSchemaHarness, rejectsStatement, rollback } from './inbox-schema-harness';
@@ -30,7 +31,7 @@ describe('atomic ledger unit of work using actual runtime privileges', () => {
       { code: 'BANK_USD', name: 'Demo bank', type: 'ASSET' },
       { code: 'UNAPPLIED_RECEIPTS_USD', name: 'Unapplied receipts', type: 'LIABILITY' },
     ]);
-    module = await Test.createTestingModule({ imports: [DatabaseModule] }).overrideProvider(ConfigService)
+    module = await Test.createTestingModule({ imports: [DatabaseModule], providers: [PostSettledPayment] }).overrideProvider(ConfigService)
       .useValue(new ConfigService({ DATABASE_URL: requireTestDatabaseUrl(process.env.TEST_DATABASE_URL),
         DATABASE_POOL_MAX: '2', DATABASE_CONNECT_TIMEOUT_MS: '3000', DATABASE_IDLE_TIMEOUT_MS: '1000' })).compile();
     await module.init();
@@ -68,6 +69,18 @@ describe('atomic ledger unit of work using actual runtime privileges', () => {
     expect(await uow.postSettledPayment(input)).toEqual({ journalEntryId: first.journalEntryId, created: false });
     const [after] = await harness.runtime.select().from(webhookEvents).where(eq(webhookEvents.id, input.sourceEventId)).limit(1);
     expect(after).toEqual(completed);
+  });
+  it('runs the application use case through real DI and the atomic runtime port', async () => {
+    const input = await accept({ amount: '0.20' });
+    const application = module.get(PostSettledPayment);
+    const created = await application.execute(input);
+    expect(created.created).toBe(true);
+    const replay = await application.execute(input);
+    expect(replay).toEqual({ journalEntryId: created.journalEntryId, created: false });
+    const [source] = await harness.runtime.select().from(webhookEvents).where(eq(webhookEvents.id, input.sourceEventId)).limit(1);
+    expect(source).toMatchObject({ status: 'COMPLETED', attemptCount: 1, processingVersion: 1n });
+    const legs = await harness.runtime.select().from(postings).where(eq(postings.journalEntryId, created.journalEntryId)).limit(3);
+    expect(legs.map((leg) => leg.amount).sort()).toEqual(['-0.20', '0.20']);
   });
   it('deduplicates distinct delivery IDs for identical settlement evidence', async () => {
     const input = await accept({ payerName: 'Synthetic payer', paymentReference: 'Reference' });

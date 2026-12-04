@@ -5,6 +5,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { centsToMoney, idSchema, moneySchema, moneyToCents, reversalInputSchema } from '@project/contracts';
 import type { PostSettledPaymentInput, ReversePaymentInput, LedgerUnitOfWork, LedgerReversalResult } from '../financial-unit-of-work.port';
 
+import { settledPaymentAmounts } from '../../ledger/domain/money';
 import { LedgerOperationError } from '../../ledger/domain/ledger-operation.error';
 import { DATABASE } from '../database.provider';
 import type { DatabaseProvider } from '../database.provider';
@@ -69,9 +70,10 @@ export class FinancialUnitOfWorkRepository implements LedgerUnitOfWork {
         actorId: 'simulator' }).returning({ id: journalEntries.id });
       if (!entry) throw new LedgerOperationError('LEDGER_INVARIANT_VIOLATION');
       journalId = entry.id;
+      const amounts = settledPaymentAmounts(accepted.amount, accepted.currency);
       await tx.insert(postings).values([
-        { journalEntryId: journalId, accountId: bank.id, amount: accepted.amount },
-        { journalEntryId: journalId, accountId: receipts.id, amount: centsToMoney(-moneyToCents(accepted.amount)) },
+        { journalEntryId: journalId, accountId: bank.id, amount: amounts.bankDebit },
+        { journalEntryId: journalId, accountId: receipts.id, amount: amounts.unappliedReceiptsCredit },
       ]);
     }
     if (source.status === 'PENDING') {

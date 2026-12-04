@@ -19,7 +19,7 @@ No schema or business-rule change is required: six tables, single local workspac
 | Phase | Status | Meaning |
 | --- | --- | --- |
 | P0 — Foundation and trusted browser connection | COMPLETE | Verified and merged to development in PR #1 (399a167); delivery handoff PR #2 (18c5e32). |
-| P1 — Inspect and reverse a synthetic payment | IN_PROGRESS | Schema approved; verified inbox checkpoint merged in PR #3 (966ec94). LEDGER-01.1 verified: 209/209 full PostgreSQL-backed API tests. LEDGER-01.2 verified: 228/228 full API tests. LEDGER-02.1 verified:269/269 full API tests and 141/141 contracts. LEDGER-02.2 verified:281 baseline+14 real UOW tests. LEDGER-03.1 next. |
+| P1 — Inspect and reverse a synthetic payment | IN_PROGRESS | Schema approved; verified inbox checkpoint merged in PR #3 (966ec94). LEDGER-01.1 verified: 209/209 full PostgreSQL-backed API tests. LEDGER-01.2 verified: 228/228 full API tests. LEDGER-02.1 verified:269/269 full API tests and 141/141 contracts. LEDGER-03.1 verified:307 baseline+15 runtime tests. LEDGER-03.2 next. |
 | P2 — Receive and recover payment notifications | NOT_STARTED | Signature verification, durable processing and ingestion UI are upcoming. |
 | P3 — Import invoices and approve matches | NOT_STARTED | Invoice persistence, approval history and reconciliation UI are upcoming. |
 | P4 — Reproducible local portfolio package | NOT_STARTED | Packaging and final whole-system review follow completed vertical flows. |
@@ -40,7 +40,7 @@ run. LEDGER-01.3 is now verified after approved execution and a full 251/251
 API run. LEDGER-02.1 read repositories are now verified with 269/269 full API
 tests, 141/141 contracts and compiled API/Next consumers. LEDGER-02.2 is implemented/offline checked; its new execution package
 and explicit precision decision were approved; final281+14 runtime verification
-passed. LEDGER-03.1 is next.
+passed. LEDGER-03.1 is now verified with 307+15 runtime tests; LEDGER-03.2 is next.
 
 ## 3. At-a-glance phase matrix
 

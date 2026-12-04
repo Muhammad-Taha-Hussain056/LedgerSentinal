@@ -11,9 +11,10 @@ test('requires the exact task acknowledgement and explicit reviewed migration fl
   assert.throws(() => requireApproval(['--apply-reviewed-ledger-uow', 'extra'], { ALLOW_TEST_DATABASE_MIGRATIONS: 'reviewed' }));
   assert.doesNotThrow(() => requireApproval(['--apply-reviewed-ledger-uow'], { ALLOW_TEST_DATABASE_MIGRATIONS: 'reviewed' }));
 });
-test('accepts only the unchanged reviewed files and exact owned target', () => {
+test('refuses the historical UOW package after shared domain/application changes', () => {
   const manifest = JSON.parse(readFileSync('tools/database/ledger-02.2-review.json', 'utf8'));
-  assert.doesNotThrow(() => verifyReview(manifest));
+  // Executed UOW packet stays frozen; new domain/application inputs are reviewed separately.
+  assert.throws(() => verifyReview(manifest));
   assert.throws(() => verifyReview({ ...manifest, target: 'remote/production' }));
   const files = { ...manifest.files, 'apps/api/drizzle/0000_inbox_schema.sql': 'changed' };
   assert.throws(() => verifyReview({ ...manifest, files }));
